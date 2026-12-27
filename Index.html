@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+  <base target="_top">
+
+  <title>Mabinogi Equipment Planner</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #1e1e2e;
+      color: white;
+      padding: 30px;
+    }
+
+    h1 {
+      color: #89b4fa;
+    }
+
+    button {
+      background: #89b4fa;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body>
+
+
+
+<h2>Select Equipment Slot</h2>
+
+<div class="layout-row">
+<div class="equip-window">
+
+   <button class="set-btn active" data-set="1">1</button>
+  <button class="set-btn" data-set="2">2</button>
+  <button class="set-btn" data-set="3">3</button>
+  <button class="set-btn" data-set="4">4</button>
+
+  <div class="row">
+    <div class="slot accessory" data-slot="accessory1"></div>
+    <div class="slot helmet" data-slot="head"></div>
+    <div class="slot accessory" data-slot="accessory2"></div>
+  </div>
+
+  <div class="row">
+    <div class="slot weapon" data-slot="mainhand"></div>
+    <div class="slot armor" data-slot="body"></div>
+    <div class="slot weapon" data-slot="offhand"></div>
+  </div>
+
+  <div class="row">
+    <div class="slot gloves" data-slot="gloves"></div>
+    <div class="slot shoes" data-slot="shoes"></div>
+    <div class="slot robe" data-slot="robe"></div>
+  </div>
+
+</div>
+
+<div class="modifier-panel">
+  <h3>Enchant</h3>
+
+  <div class="mod-row">
+    <label for="prefix-select">Prefix</label>
+    <select id="prefix-select"></select>
+  </div>
+
+  <div class="mod-row">
+    <label for="suffix-select">Suffix</label>
+    <select id="suffix-select"></select>
+  </div>
+
+  <div id="modifier-results"></div>
+</div>
+</div>
+
+
+<style>
+
+/* ============================
+   EQUIPMENT WINDOW LAYOUT
+   ============================ */
+.layout-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 200px;
+}
+
+.equip-window {
+  width: 300px;
+  background: #1c2a3a;
+  border: 2px solid #4a5a70;
+  padding: 12px;
+  margin: 20px 0;
+  border-radius: 6px;
+
+  transform: scale(1.5);
+  transform-origin: top left;
+  z-index: 2; /* scaled element stays above background */
+}
+
+.modifier-panel {
+  background: #1c2a3a;
+  border: 2px solid #4a5a70;
+  padding: 16px;
+  border-radius: 6px;
+  width: 260px;
+  color: #dce7f5;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 20px;
+  transform: scale(1);
+  transform-origin: top left
+}
+
+.modifier-panel h3 {
+  margin: 0;
+  font-size: 20px;
+  color: #89b4fa;
+  text-align: center;
+}
+
+.mod-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mod-row label {
+  font-size: 14px;
+  color: #dce7f5;
+}
+
+.mod-row select {
+  background: #0f1a27;
+  border: 1px solid #6f8aa8;
+  color: #dce7f5;
+  padding: 6px;
+  border-radius: 50px;
+}
+
+.row {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+/* ============================
+   BASE SLOT STYLE
+   ============================ */
+.slot {
+  background: #0f1a27;
+  border: 2px solid #6f8aa8;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #dce7f5;
+  font-size: 12px;
+  text-align: center;
+  user-select: none;
+}
+
+/* ============================
+   SLOT SIZE VARIANTS
+   ============================ */
+.accessory {
+  width: 64px;
+  height: 64px;
+}
+
+.weapon, .armor {
+  width: 64px;
+  height: 128px;
+}
+
+.helmet, .shoes, .robe, .gloves {
+  width: 64px;
+  height: 64px;
+}
+
+/* ============================
+   INTERACTION VISUALS
+   ============================ */
+.slot:hover {
+  border-color: #9bb7d9;
+  box-shadow: 0 0 6px #9bb7d9;
+  cursor: pointer;
+}
+
+.slot:active {
+  border-color: #cfe3ff;
+}
+
+/* ============================
+   ITEM PANEL (POPUP)
+   ============================ */
+.item-panel {
+  position: absolute;
+  background: #1c2a3a;
+  border: 2px solid #4a5a70;
+  padding: 10px;
+  width: 160px;
+  border-radius: 6px;
+  z-index: 999;
+}
+
+.panel-title {
+  color: #dce7f5;
+  margin-bottom: 6px;
+  font-size: 14px;
+}
+
+.item-input {
+  width: 100%;
+  padding: 4px;
+  margin-bottom: 8px;
+  background: #0f1a27;
+  border: 1px solid #6f8aa8;
+  color: #dce7f5;
+  border-radius: 4px;
+}
+
+.apply-btn {
+  width: 100%;
+  padding: 6px;
+  background: #2f4a63;
+  border: none;
+  color: #dce7f5;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.apply-btn:hover {
+  background: #3f5a73;
+}
+
+#set-buttons {
+  margin-bottom: 8px;
+}
+
+.set-btn {
+  padding: 4px 8px;
+  margin-right: 4px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.set-btn.active {
+  background: #4a7;
+  color: white;
+}
+
+</style>
+
+<script>
+  
+(function () {
+
+/* ======================================================
+   GLOBAL STATE
+====================================================== */
+
+let lastSlotType = "weapon";
+let enchantModifierData = {};     // renamed to avoid duplicate declarations
+let currentPanel = null;
+let activeSet = 1;
+let lastSlotName = null;
+
+const equipmentSets = JSON.parse(localStorage.getItem("equipmentSets")) || {
+ 1: {}, 2: {}, 3: {}, 4: {}
+};
+
+/* ======================================================
+   LOAD ENCHANT DATA
+====================================================== */
+
+google.script.run
+ .withSuccessHandler(buildModifierData)
+ .getEnchantData();
+
+function buildModifierData(rows) {
+
+  enchantModifierData = rows.reduce((acc, row) => {
+    const type = row.type.trim().toLowerCase();
+    const slot = row.slot?.trim().toLowerCase();
+
+    if (slot !== "prefix" && slot !== "suffix") return acc;
+
+    const entry = {
+      name: row.name,
+      min: row.min,
+      max: row.max,
+      price: row.price,
+      condition: row.condition,
+      id: row.id,
+      updated: row.updated
+    };
+
+    function ensure(t) {
+      if (!acc[t]) acc[t] = { prefix: [], suffix: [] };
+    }
+
+    const allCategories = [
+      "weapon","armor","helmet","shoes","gloves","accessory","shield"
+    ];
+
+    if (type === "mixed") {
+      ["gloves","shoes"].forEach(t => {
+        ensure(t);
+        acc[t][slot].push(entry);
+      });
+      return acc;
+    }
+
+    if (type === "all equipment") {
+      allCategories.forEach(t => {
+        ensure(t);
+        acc[t][slot].push(entry);
+      });
+      return acc;
+    }
+
+    if (type === "shield") {
+      ["shield","weapon"].forEach(t => {
+        ensure(t);
+        acc[t][slot].push(entry);
+      });
+      return acc;
+    }
+
+    if (type === "instrument") {
+      ensure("weapon");
+      acc.weapon[slot].push(entry);
+      return acc;
+    }
+
+    if (type === "murias relic") {
+      ensure("murias relic");
+      acc["murias relic"][slot].push(entry);
+      return acc;
+    }
+
+    if (type !== "kitchen") {
+      ensure(type);
+      acc[type][slot].push(entry);
+    }
+
+    return acc;
+  }, {});
+
+  populateModifierDropdowns("weapon"); // or any default slot type
+}
+
+/* ======================================================
+   POPUP PANEL
+====================================================== */
+
+function closeItemPanel(e) {
+  if (currentPanel && currentPanel.contains(e?.target)) return;
+  if (currentPanel) currentPanel.remove();
+  currentPanel = null;
+}
+
+function openItemPanel(slot) {
+  closeItemPanel();
+
+  const slotType = slot.classList[1];
+  lastSlotName = slot.dataset.slot;
+  lastSlotType = slotType;
+  populateModifierDropdowns(slotType); 
+  
+const slotName = slot.dataset.slot;
+
+lastSlotName = slot.dataset.slot;
+
+const savedPrefixEnchant = localStorage.getItem(lastSlotName + "_selectedPrefix");
+const savedSuffixEnchant = localStorage.getItem(lastSlotName + "_selectedSuffix");
+if (savedPrefixEnchant) {
+  document.getElementById("prefix-select").value = savedPrefixEnchant;
+}
+
+if (savedSuffixEnchant) {
+  document.getElementById("suffix-select").value = savedSuffixEnchant;
+}
+
+  const panel = document.createElement("div");
+  panel.className = "item-panel";
+  panel.slotType = slotType;
+
+  panel.innerHTML = `
+  <input type="number" class="prefix-input item-input" value="0">
+  <input type="number" class="suffix-input item-input" value="0">
+  <button class="apply-btn">Apply</button>
+  `;
+
+  document.body.appendChild(panel);
+  currentPanel = panel;
+
+  const rect = slot.getBoundingClientRect();
+  panel.style.left = rect.right + 8 + "px";
+  panel.style.top = rect.top + "px";
+
+  panel.addEventListener("click", e => e.stopPropagation());
+
+  const savedPrefix = Number(localStorage.getItem(slot.dataset.slot + "_prefix") || 0);
+  const savedSuffix = Number(localStorage.getItem(slot.dataset.slot + "_suffix") || 0);
+
+  panel.querySelector(".prefix-input").value = savedPrefix;
+  panel.querySelector(".suffix-input").value = savedSuffix;
+
+  refreshPanels(slotType, savedPrefix, savedSuffix);
+
+  panel.querySelector(".prefix-input").addEventListener("input", () =>
+    handleInputChange(panel, slotType, slot)
+  );
+
+  panel.querySelector(".suffix-input").addEventListener("input", () =>
+    handleInputChange(panel, slotType, slot)
+  );
+
+  panel.querySelector(".apply-btn").onclick = () => {
+    const prefix = panel.querySelector(".prefix-input").value.trim();
+    const suffix = panel.querySelector(".suffix-input").value.trim();
+    slot.textContent = `${prefix} ${suffix}`.trim();
+    closeItemPanel();
+  };
+
+  document.addEventListener("click", closeItemPanel);
+}
+
+/* ======================================================
+   COST CALCULATION
+====================================================== */
+
+function getSelectedEnchant(slotType) {
+  const prefixSelect = document.getElementById("prefix-select");
+  const suffixSelect = document.getElementById("suffix-select");
+
+  const prefixObj = prefixSelect.value ? JSON.parse(prefixSelect.value) : null;
+  const suffixObj = suffixSelect.value ? JSON.parse(suffixSelect.value) : null;
+
+  return { prefixObj, suffixObj };
+}
+
+function computeCost(prefixObj, suffixObj, prefixVal, suffixVal) {
+  let out = "";
+
+  function section(obj, val, label) {
+    if (!obj) return "";
+
+    const minDiff = obj.min - val;
+    const maxDiff = obj.max - val;
+
+    let txt = `<b>${obj.name} (${label})</b><br>`;
+
+    txt += minDiff > 0
+      ? `• Need ${minDiff} to reach MIN → Cost/point: ${(obj.price / minDiff).toFixed(2)}<br>`
+      : `• MIN reached or exceeded<br>`;
+
+    txt += maxDiff > 0
+      ? `• Need ${maxDiff} to reach MAX → Cost/point: ${(obj.price / maxDiff).toFixed(2)}<br>`
+      : `• MAX reached or exceeded<br>`;
+
+    return txt + "<br>";
+  }
+
+  out += section(prefixObj, prefixVal, "Prefix");
+  out += section(suffixObj, suffixVal, "Suffix");
+
+  return out || "Enter values to calculate.";
+}
+
+function refreshPanels(slotType, prefixVal, suffixVal) {
+  const { prefixObj, suffixObj } = getSelectedEnchant(slotType);
+  const html = computeCost(prefixObj, suffixObj, prefixVal, suffixVal);
+
+  //if (currentPanel) {
+  //  currentPanel.querySelector("#calc-output").innerHTML = html;
+  //}
+
+  document.getElementById("modifier-results").innerHTML = html;
+}
+
+function handleInputChange(panel, slotType, slot) {
+  const prefixVal = Number(panel.querySelector(".prefix-input").value);
+  const suffixVal = Number(panel.querySelector(".suffix-input").value);
+
+  localStorage.setItem(slot.dataset.slot + "_prefix", prefixVal);
+  localStorage.setItem(slot.dataset.slot + "_suffix", suffixVal);
+
+  refreshPanels(slotType, prefixVal, suffixVal);
+}
+
+/* ======================================================
+   SLOT CLICK
+====================================================== */
+
+document.querySelectorAll(".slot").forEach(slot => {
+  slot.addEventListener("click", e => {
+    e.stopPropagation();
+    openItemPanel(slot);
+  });
+});
+
+/* ======================================================
+   SET SAVING / LOADING
+====================================================== */
+
+function saveCurrentSet() {
+  document.querySelectorAll('.slot').forEach(slot => {
+    equipmentSets[activeSet][slot.dataset.slot] = slot.textContent.trim();
+  });
+  localStorage.setItem("equipmentSets", JSON.stringify(equipmentSets));
+}
+
+function loadSet(setNumber) {
+  document.querySelectorAll('.slot').forEach(slot => {
+    const key = slot.dataset.slot;
+    slot.textContent = equipmentSets[setNumber][key] || slot.dataset.slot;
+  });
+}
+
+document.querySelectorAll('.set-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    saveCurrentSet();
+
+    document.querySelectorAll('.set-btn')
+      .forEach(b => b.classList.remove('active'));
+
+    btn.classList.add('active');
+
+    activeSet = Number(btn.dataset.set);
+    loadSet(activeSet);
+
+    // 🔥 Auto-switch modifier panel based on the first slot in the layout
+    const firstSlotType = document.querySelector(".slot").classList[1];
+    populateModifierDropdowns(firstSlotType);
+
+    closeItemPanel();
+  });
+});
+
+loadSet(1);
+
+/* ======================================================
+   MODIFIER DROPDOWNS
+====================================================== */
+
+function populateModifierDropdowns(type) {
+  const prefixSelect = document.getElementById("prefix-select");
+  const suffixSelect = document.getElementById("suffix-select");
+
+  const data = enchantModifierData[type] || { prefix: [], suffix: [] };
+
+  prefixSelect.innerHTML = "";
+  suffixSelect.innerHTML = "";
+
+  data.prefix.forEach(p => {
+    const opt = document.createElement("option");
+    opt.textContent = p.name;
+    opt.value = JSON.stringify(p);
+    prefixSelect.appendChild(opt);
+  });
+
+  data.suffix.forEach(s => {
+    const opt = document.createElement("option");
+    opt.textContent = s.name;
+    opt.value = JSON.stringify(s);
+    suffixSelect.appendChild(opt);
+  });
+
+  // Restore saved selection for the currently active slot
+  if (lastSlotName) {
+  const savedPrefix = localStorage.getItem(lastSlotName + "_selectedPrefix");
+  const savedSuffix = localStorage.getItem(lastSlotName + "_selectedSuffix");
+
+  if (savedPrefix) prefixSelect.value = savedPrefix;
+  if (savedSuffix) suffixSelect.value = savedSuffix;
+}
+
+  // Update math panel
+  const prefixVal = currentPanel ? Number(currentPanel.querySelector(".prefix-input").value) : 0;
+  const suffixVal = currentPanel ? Number(currentPanel.querySelector(".suffix-input").value) : 0;
+
+  refreshPanels(type, prefixVal, suffixVal);
+}
+
+
+
+document.getElementById("prefix-select").addEventListener("change", () => {
+  if (lastSlotName) {
+    localStorage.setItem(lastSlotName + "_selectedPrefix",
+      document.getElementById("prefix-select").value);
+  }
+
+  const prefixVal = currentPanel ? Number(currentPanel.querySelector(".prefix-input").value) : 0;
+  const suffixVal = currentPanel ? Number(currentPanel.querySelector(".suffix-input").value) : 0;
+
+  refreshPanels(lastSlotType, prefixVal, suffixVal);
+});
+
+document.getElementById("suffix-select").addEventListener("change", () => {
+  if (lastSlotName) {
+    localStorage.setItem(lastSlotName + "_selectedSuffix",
+      document.getElementById("suffix-select").value);
+  }
+
+  const prefixVal = currentPanel ? Number(currentPanel.querySelector(".prefix-input").value) : 0;
+  const suffixVal = currentPanel ? Number(currentPanel.querySelector(".suffix-input").value) : 0;
+
+  refreshPanels(lastSlotType, prefixVal, suffixVal);
+});
+
+})();
+</script>
+</body>
+</html>
