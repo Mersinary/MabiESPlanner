@@ -431,4 +431,3 @@ function applyModifierFilter(filter) {
     refreshPanels(type, prefixVal, suffixVal);
   }
 }
-}
