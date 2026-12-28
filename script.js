@@ -258,6 +258,9 @@ function populateModifierDropdowns(type, slotName) {
   const prefixSelect = document.getElementById("prefix-select");
   const suffixSelect = document.getElementById("suffix-select");
 
+  // If item panel is not open, do nothing
+  if (!prefixSelect || !suffixSelect) return;
+
   const data = enchantModifierData[type];
   if (!data) return;
 
