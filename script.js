@@ -376,28 +376,25 @@ function openCharacterPopup() {
 }
 
 function applyModifierFilter(filter) {
-  // Prevent crash when no item slot is selected
-  if (!lastSlotName) return;
-
-  const type = lastSlotType || "weapon";
-
-  populateModifierDropdowns(type, lastSlotName);
-
   const prefixSelect = document.getElementById("prefix-select");
   const suffixSelect = document.getElementById("suffix-select");
 
-  const data = enchantModifierData[type] || { prefix: [], suffix: [] };
+  // If dropdowns do not exist, do nothing
+  if (!prefixSelect || !suffixSelect) return;
+
+  // If no slot selected, do nothing
+  if (!lastSlotName) return;
+
+  // Rebuild dropdowns safely
+  populateModifierDropdowns(lastSlotType, lastSlotName);
+
+  const data = enchantModifierData[lastSlotType] || { prefix: [], suffix: [] };
 
   function matchesFilter(entry) {
     if (!filter) return true;
 
-    if (filter === "max") {
-      return entry.damage && entry.damage.toLowerCase() === "max";
-    }
-
-    if (filter === "ma") {
-      return entry.damage && entry.damage.toLowerCase() === "ma";
-    }
+    if (filter === "max") return entry.damage?.toLowerCase() === "max";
+    if (filter === "ma") return entry.damage?.toLowerCase() === "ma";
 
     return true;
   }
@@ -428,6 +425,6 @@ function applyModifierFilter(filter) {
   if (currentPanel && currentPanel.querySelector(".prefix-input")) {
     const prefixVal = Number(currentPanel.querySelector(".prefix-input").value);
     const suffixVal = Number(currentPanel.querySelector(".suffix-input").value);
-    refreshPanels(type, prefixVal, suffixVal);
+    refreshPanels(lastSlotType, prefixVal, suffixVal);
   }
 }
