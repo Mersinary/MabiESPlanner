@@ -79,6 +79,17 @@ function openItemPanel(slot) {
   lastSlotType = slotType;
   populateModifierDropdowns(slotType);
 
+ // Restore previously selected prefix/suffix enchant
+const savedPrefixEnchant = localStorage.getItem(lastSlotName + "_prefixEnchant");
+const savedSuffixEnchant = localStorage.getItem(lastSlotName + "_suffixEnchant");
+
+if (savedPrefixEnchant) {
+  document.getElementById("prefix-select").value = savedPrefixEnchant;
+}
+if (savedSuffixEnchant) {
+  document.getElementById("suffix-select").value = savedSuffixEnchant;
+}
+
   const panel = document.createElement("div");
   panel.className = "item-panel";
 
@@ -249,13 +260,13 @@ function populateModifierDropdowns(type) {
 }
 
 document.getElementById("prefix-select").addEventListener("change", () => {
-  const prefixVal = currentPanel ? Number(currentPanel.querySelector(".prefix-input").value) : 0;
-  const suffixVal = currentPanel ? Number(currentPanel.querySelector(".suffix-input").value) : 0;
-  refreshPanels(lastSlotType, prefixVal, suffixVal);
+  localStorage.setItem(lastSlotName + "_prefixEnchant", prefixSelect.value);
+  refreshPanels(lastSlotType, Number(currentPanel?.querySelector(".prefix-input")?.value || 0),
+                             Number(currentPanel?.querySelector(".suffix-input")?.value || 0));
 });
 
 document.getElementById("suffix-select").addEventListener("change", () => {
-  const prefixVal = currentPanel ? Number(currentPanel.querySelector(".prefix-input").value) : 0;
-  const suffixVal = currentPanel ? Number(currentPanel.querySelector(".suffix-input").value) : 0;
-  refreshPanels(lastSlotType, prefixVal, suffixVal);
+  localStorage.setItem(lastSlotName + "_suffixEnchant", suffixSelect.value);
+  refreshPanels(lastSlotType, Number(currentPanel?.querySelector(".prefix-input")?.value || 0),
+                             Number(currentPanel?.querySelector(".suffix-input")?.value || 0));
 });
