@@ -241,14 +241,14 @@ function populateModifierDropdowns(type, slotName) {
 
   data.prefix.forEach(p => {
     const opt = document.createElement("option");
-    opt.textContent = p.name;
+    opt.textContent = `${p.name} (${p.min}–${p.max})`;
     opt.value = JSON.stringify(p);
     prefixSelect.appendChild(opt);
   });
 
   data.suffix.forEach(s => {
     const opt = document.createElement("option");
-    opt.textContent = s.name;
+    opt.textContent = `${s.name} (${s.min}–${s.max})`;
     opt.value = JSON.stringify(s);
     suffixSelect.appendChild(opt);
   });
