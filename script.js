@@ -77,7 +77,7 @@ function openItemPanel(slot) {
   const slotType = slot.classList[1];
   lastSlotName = slot.dataset.slot;
   lastSlotType = slotType;
-  populateModifierDropdowns(slotType);
+  populateModifierDropdowns(slotType, slot.dataset.slot);
 
  // Restore previously selected prefix/suffix enchant
 const savedPrefixEnchant = localStorage.getItem(lastSlotName + "_prefixEnchant");
@@ -222,7 +222,7 @@ document.querySelectorAll('.set-btn').forEach(btn => {
     loadSet(activeSet);
 
     const firstSlotType = document.querySelector(".slot").classList[1];
-    populateModifierDropdowns(firstSlotType);
+    populateModifierDropdowns(firstSlotType, null);
 
     closeItemPanel();
   });
@@ -230,7 +230,7 @@ document.querySelectorAll('.set-btn').forEach(btn => {
 
 loadSet(1);
 
-function populateModifierDropdowns(type) {
+function populateModifierDropdowns(type, slotName) {
   const prefixSelect = document.getElementById("prefix-select");
   const suffixSelect = document.getElementById("suffix-select");
 
@@ -253,21 +253,23 @@ function populateModifierDropdowns(type) {
     suffixSelect.appendChild(opt);
   });
 
-  // ⭐ Restore saved enchant selection HERE (correct place)
-  const savedPrefixEnchant = localStorage.getItem(lastSlotName + "_prefixEnchant");
-  const savedSuffixEnchant = localStorage.getItem(lastSlotName + "_suffixEnchant");
+  // Restore saved enchant selection for THIS slot
+  if (slotName) {
+    const savedPrefixEnchant = localStorage.getItem(slotName + "_prefixEnchant");
+    const savedSuffixEnchant = localStorage.getItem(slotName + "_suffixEnchant");
 
-  if (savedPrefixEnchant) prefixSelect.value = savedPrefixEnchant;
-  if (savedSuffixEnchant) suffixSelect.value = savedSuffixEnchant;
+    if (savedPrefixEnchant) prefixSelect.value = savedPrefixEnchant;
+    if (savedSuffixEnchant) suffixSelect.value = savedSuffixEnchant;
+  }
 
   // Refresh math using correct values
   const prefixVal = currentPanel
     ? Number(currentPanel.querySelector(".prefix-input").value)
-    : Number(localStorage.getItem(lastSlotName + "_prefix") || 0);
+    : Number(localStorage.getItem(slotName + "_prefix") || 0);
 
   const suffixVal = currentPanel
     ? Number(currentPanel.querySelector(".suffix-input").value)
-    : Number(localStorage.getItem(lastSlotName + "_suffix") || 0);
+    : Number(localStorage.getItem(slotName + "_suffix") || 0);
 
   refreshPanels(type, prefixVal, suffixVal);
 }
