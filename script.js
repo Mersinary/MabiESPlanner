@@ -153,15 +153,15 @@ function computeCost(prefixObj, suffixObj, prefixVal, suffixVal) {
     const minDiff = obj.min - val;
     const maxDiff = obj.max - val;
 
-    let txt = `<b>${obj.name} (${label})</b><br>`;
+    let txt = `<b>${obj.name} (${label}) ${obj.min} - ${obj.max} ${obj.price}</b><br>`;
 
     txt += minDiff > 0
-      ? `• Need ${minDiff} to reach MIN → Cost/point: ${(obj.price / minDiff).toFixed(2)}<br>`
-      : `• MIN reached or exceeded<br>`;
+      ? `• ${minDiff} min roll cost ${(obj.price / minDiff).toFixed(2)} per point<br>`
+      : `• MIN Roll reached or exceeded<br>`;
 
     txt += maxDiff > 0
-      ? `• Need ${maxDiff} to reach MAX → Cost/point: ${(obj.price / maxDiff).toFixed(2)}<br>`
-      : `• MAX reached or exceeded<br>`;
+      ? `• ${maxDiff} max roll cost ${(obj.price / maxDiff).toFixed(2)} per point<br>`
+      : `• MAX Roll reached or exceeded<br>`;
 
     return txt + "<br>";
   }
