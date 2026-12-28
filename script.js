@@ -173,13 +173,6 @@ function computeCost(prefixObj, suffixObj, prefixVal, suffixVal) {
 
   return out || "Enter values to calculate.";
 }
-
-  out += section(prefixObj, prefixVal, "Prefix");
-  out += section(suffixObj, suffixVal, "Suffix");
-
-  return out || "Enter values to calculate.";
-}
-
 function refreshPanels(slotType, prefixVal, suffixVal) {
   const { prefixObj, suffixObj } = getSelectedEnchant(slotType);
   const html = computeCost(prefixObj, suffixObj, prefixVal, suffixVal);
