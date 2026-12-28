@@ -85,6 +85,8 @@ function buildModifierData(rows) {
 function closeItemPanel(e) {
   if (!currentPanel) return;
 
+ if (e && e.target.closest("#prefix-select, #suffix-select, #modifier-results")) return;
+
   // If clicking inside the panel but NOT the close button, do nothing
   if (e && currentPanel.contains(e.target) && !e.target.closest("#close-char-btn")) {
     return;
@@ -302,13 +304,11 @@ function populateModifierDropdowns(type, slotName) {
   }
 
   // Refresh math using correct values
-  const prefixVal = currentPanel
-    ? Number(currentPanel.querySelector(".prefix-input").value)
-    : Number(localStorage.getItem(slotName + "_prefix") || 0);
+  const prefixInput = currentPanel?.querySelector(".prefix-input");
+const suffixInput = currentPanel?.querySelector(".suffix-input");
 
-  const suffixVal = currentPanel
-    ? Number(currentPanel.querySelector(".suffix-input").value)
-    : Number(localStorage.getItem(slotName + "_suffix") || 0);
+const prefixVal = Number(prefixInput ? prefixInput.value : localStorage.getItem(slotName + "_prefix") || 0);
+const suffixVal = Number(suffixInput ? suffixInput.value : localStorage.getItem(slotName + "_suffix") || 0);
 
   refreshPanels(type, prefixVal, suffixVal);
 }
@@ -372,58 +372,17 @@ function openCharacterPopup() {
   document.getElementById("close-char-btn").onclick = () => closeItemPanel();
 }
 
-function applyModifierFilter(filter) {
-  const prefixSelect = document.getElementById("prefix-select");
-  const suffixSelect = document.getElementById("suffix-select");
+function applyModifierFilter() {
+  if (lastSlotName) populateModifierDropdowns(lastSlotType, lastSlotName);
+}
 
-  if (!prefixSelect || !suffixSelect) return;
-  if (!lastSlotName) return;
+ ["prefix", "suffix"].forEach(kind => {
+  document.getElementById(kind + "-select").addEventListener("change", e => {
+    if (!lastSlotName) return;
+    localStorage.setItem(`${lastSlotName}_${kind}Enchant`, e.target.value);
 
-  // Rebuild dropdowns safely
-  populateModifierDropdowns(lastSlotType, lastSlotName);
-
-  const data = enchantModifierData[lastSlotType];
-  if (!data) return;
-
-  // Determine which bucket to use
-  let bucket = "All";
-  if (filter === "max") bucket = "Max";
-  if (filter === "ma") bucket = "MA";
-
-  const prefixList = data.prefix[bucket];
-  const suffixList = data.suffix[bucket];
-
-  // Clear dropdowns
-  prefixSelect.innerHTML = "";
-  suffixSelect.innerHTML = "";
-
-  // Populate prefix
-  prefixList.forEach(p => {
-    const opt = document.createElement("option");
-    opt.textContent = `${p.name} (${p.min}–${p.max})`;
-    opt.value = JSON.stringify(p);
-    prefixSelect.appendChild(opt);
+    const saved = k => Number(localStorage.getItem(`${lastSlotName}_${k}`) || 0);
+    refreshPanels(lastSlotType, saved("prefix"), saved("suffix"));
   });
-
-  // Populate suffix
-  suffixList.forEach(s => {
-    const opt = document.createElement("option");
-    opt.textContent = `${s.name} (${s.min}–${s.max})`;
-    opt.value = JSON.stringify(s);
-    suffixSelect.appendChild(opt);
-  });
-
-  // Restore saved selections
-  const savedPrefixEnchant = localStorage.getItem(lastSlotName + "_prefixEnchant");
-  const savedSuffixEnchant = localStorage.getItem(lastSlotName + "_suffixEnchant");
-
-  if (savedPrefixEnchant) prefixSelect.value = savedPrefixEnchant;
-  if (savedSuffixEnchant) suffixSelect.value = savedSuffixEnchant;
-
-  // Refresh panel values
-  if (currentPanel && currentPanel.querySelector(".prefix-input")) {
-    const prefixVal = Number(currentPanel.querySelector(".prefix-input").value);
-    const suffixVal = Number(currentPanel.querySelector(".suffix-input").value);
-    refreshPanels(lastSlotType, prefixVal, suffixVal);
-  }
+});
 }
