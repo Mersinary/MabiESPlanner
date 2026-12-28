@@ -258,19 +258,31 @@ function populateModifierDropdowns(type, slotName) {
   const prefixSelect = document.getElementById("prefix-select");
   const suffixSelect = document.getElementById("suffix-select");
 
-  const data = enchantModifierData[type] || { prefix: [], suffix: [] };
+  const data = enchantModifierData[type];
+  if (!data) return;
+
+  // Read character filter
+  const filter = localStorage.getItem("char_filter") || "";
+  let bucket = "All";
+  if (filter === "max") bucket = "Max";
+  if (filter === "ma") bucket = "MA";
+
+  const prefixList = data.prefix[bucket];
+  const suffixList = data.suffix[bucket];
 
   prefixSelect.innerHTML = "";
   suffixSelect.innerHTML = "";
 
-  data.prefix.forEach(p => {
+  // Populate prefix
+  prefixList.forEach(p => {
     const opt = document.createElement("option");
     opt.textContent = `${p.name} (${p.min}–${p.max})`;
     opt.value = JSON.stringify(p);
     prefixSelect.appendChild(opt);
   });
 
-  data.suffix.forEach(s => {
+  // Populate suffix
+  suffixList.forEach(s => {
     const opt = document.createElement("option");
     opt.textContent = `${s.name} (${s.min}–${s.max})`;
     opt.value = JSON.stringify(s);
@@ -297,40 +309,6 @@ function populateModifierDropdowns(type, slotName) {
 
   refreshPanels(type, prefixVal, suffixVal);
 }
-
-document.getElementById("prefix-select").addEventListener("change", () => {
-  const prefixSelect = document.getElementById("prefix-select");
-  const suffixSelect = document.getElementById("suffix-select");
-
-  localStorage.setItem(lastSlotName + "_prefixEnchant", prefixSelect.value);
-
-  const prefixVal = currentPanel
-    ? Number(currentPanel.querySelector(".prefix-input").value)
-    : Number(localStorage.getItem(lastSlotName + "_prefix") || 0);
-
-  const suffixVal = currentPanel
-    ? Number(currentPanel.querySelector(".suffix-input").value)
-    : Number(localStorage.getItem(lastSlotName + "_suffix") || 0);
-
-  refreshPanels(lastSlotType, prefixVal, suffixVal);
-});
-
-document.getElementById("suffix-select").addEventListener("change", () => {
-  const prefixSelect = document.getElementById("prefix-select");
-  const suffixSelect = document.getElementById("suffix-select");
-
-  localStorage.setItem(lastSlotName + "_suffixEnchant", suffixSelect.value);
-
-  const prefixVal = currentPanel
-    ? Number(currentPanel.querySelector(".prefix-input").value)
-    : Number(localStorage.getItem(lastSlotName + "_prefix") || 0);
-
-  const suffixVal = currentPanel
-    ? Number(currentPanel.querySelector(".suffix-input").value)
-    : Number(localStorage.getItem(lastSlotName + "_suffix") || 0);
-
-  refreshPanels(lastSlotType, prefixVal, suffixVal);
-});
 
 
 //character information
