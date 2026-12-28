@@ -275,13 +275,35 @@ function populateModifierDropdowns(type, slotName) {
 }
 
 document.getElementById("prefix-select").addEventListener("change", () => {
+  const prefixSelect = document.getElementById("prefix-select");
+  const suffixSelect = document.getElementById("suffix-select");
+
   localStorage.setItem(lastSlotName + "_prefixEnchant", prefixSelect.value);
-  refreshPanels(lastSlotType, Number(currentPanel?.querySelector(".prefix-input")?.value || 0),
-                             Number(currentPanel?.querySelector(".suffix-input")?.value || 0));
+
+  const prefixVal = currentPanel
+    ? Number(currentPanel.querySelector(".prefix-input").value)
+    : Number(localStorage.getItem(lastSlotName + "_prefix") || 0);
+
+  const suffixVal = currentPanel
+    ? Number(currentPanel.querySelector(".suffix-input").value)
+    : Number(localStorage.getItem(lastSlotName + "_suffix") || 0);
+
+  refreshPanels(lastSlotType, prefixVal, suffixVal);
 });
 
 document.getElementById("suffix-select").addEventListener("change", () => {
+  const prefixSelect = document.getElementById("prefix-select");
+  const suffixSelect = document.getElementById("suffix-select");
+
   localStorage.setItem(lastSlotName + "_suffixEnchant", suffixSelect.value);
-  refreshPanels(lastSlotType, Number(currentPanel?.querySelector(".prefix-input")?.value || 0),
-                             Number(currentPanel?.querySelector(".suffix-input")?.value || 0));
+
+  const prefixVal = currentPanel
+    ? Number(currentPanel.querySelector(".prefix-input").value)
+    : Number(localStorage.getItem(lastSlotName + "_prefix") || 0);
+
+  const suffixVal = currentPanel
+    ? Number(currentPanel.querySelector(".suffix-input").value)
+    : Number(localStorage.getItem(lastSlotName + "_suffix") || 0);
+
+  refreshPanels(lastSlotType, prefixVal, suffixVal);
 });
