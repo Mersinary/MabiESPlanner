@@ -253,8 +253,21 @@ function populateModifierDropdowns(type) {
     suffixSelect.appendChild(opt);
   });
 
-  const prefixVal = currentPanel ? Number(currentPanel.querySelector(".prefix-input").value) : 0;
-  const suffixVal = currentPanel ? Number(currentPanel.querySelector(".suffix-input").value) : 0;
+  // ⭐ Restore saved enchant selection HERE (correct place)
+  const savedPrefixEnchant = localStorage.getItem(lastSlotName + "_prefixEnchant");
+  const savedSuffixEnchant = localStorage.getItem(lastSlotName + "_suffixEnchant");
+
+  if (savedPrefixEnchant) prefixSelect.value = savedPrefixEnchant;
+  if (savedSuffixEnchant) suffixSelect.value = savedSuffixEnchant;
+
+  // Refresh math using correct values
+  const prefixVal = currentPanel
+    ? Number(currentPanel.querySelector(".prefix-input").value)
+    : Number(localStorage.getItem(lastSlotName + "_prefix") || 0);
+
+  const suffixVal = currentPanel
+    ? Number(currentPanel.querySelector(".suffix-input").value)
+    : Number(localStorage.getItem(lastSlotName + "_suffix") || 0);
 
   refreshPanels(type, prefixVal, suffixVal);
 }
