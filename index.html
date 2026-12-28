@@ -282,9 +282,10 @@ const equipmentSets = JSON.parse(localStorage.getItem("equipmentSets")) || {
    LOAD ENCHANT DATA
 ====================================================== */
 
-google.script.run
- .withSuccessHandler(buildModifierData)
- .getEnchantData();
+fetch("https://script.google.com/macros/s/AKfycbzCc1LtKhNgaehj0EHebWk4_ofqJwuRgi6UQG4dQho/exec?api=enchant")
+  .then(r => r.json())
+  .then(rows => buildModifierData(rows))
+  .catch(err => console.error("Failed to load enchant data:", err));
 
 function buildModifierData(rows) {
 
