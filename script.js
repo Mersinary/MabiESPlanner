@@ -41,7 +41,8 @@ function buildModifierData(rows) {
   price: Number(row.price),
   condition: row.condition,
   id: row.id,
-  updated: row.updated
+  updated: row.updated,
+  damage: row.damage
 };
 
     let categories;
