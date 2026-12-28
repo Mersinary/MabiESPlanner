@@ -16,10 +16,14 @@ fetch("https://script.googleusercontent.com/macros/echo?user_content_key=AYwcFuq
   });
 
 function buildModifierData(rows) {
-  enchantModifierData = rows.reduce((acc, row) => {
+  enchantModifierData = {};
+
+  const ALL = ["weapon","armor","helmet","shoes","gloves","accessory","shield"];
+
+  rows.forEach(row => {
     const type = row.type.trim().toLowerCase();
     const slot = row.slot?.trim().toLowerCase();
-    if (slot !== "prefix" && slot !== "suffix") return acc;
+    if (slot !== "prefix" && slot !== "suffix") return;
 
     const entry = {
       name: row.name,
@@ -31,57 +35,23 @@ function buildModifierData(rows) {
       updated: row.updated
     };
 
-    function ensure(t) {
-      if (!acc[t]) acc[t] = { prefix: [], suffix: [] };
+    let categories;
+
+    if (CATEGORY_MAP.hasOwnProperty(type)) {
+      categories = CATEGORY_MAP[type];
+    } else {
+      categories = [type];
     }
 
-    const allCategories = [
-      "weapon","armor","helmet","shoes","gloves","accessory","shield"
-    ];
+    if (categories.length === 0) return;
 
-    if (type === "mixed") {
-      ["gloves","shoes"].forEach(t => {
-        ensure(t);
-        acc[t][slot].push(entry);
-      });
-      return acc;
-    }
-
-    if (type === "all equipment") {
-      allCategories.forEach(t => {
-        ensure(t);
-        acc[t][slot].push(entry);
-      });
-      return acc;
-    }
-
-    if (type === "shield") {
-      ["shield","weapon"].forEach(t => {
-        ensure(t);
-        acc[t][slot].push(entry);
-      });
-      return acc;
-    }
-
-    if (type === "instrument") {
-      ensure("weapon");
-      acc.weapon[slot].push(entry);
-      return acc;
-    }
-
-    if (type === "murias relic") {
-      ensure("murias relic");
-      acc["murias relic"][slot].push(entry);
-      return acc;
-    }
-
-    if (type !== "kitchen") {
-      ensure(type);
-      acc[type][slot].push(entry);
-    }
-
-    return acc;
-  }, {});
+    categories.forEach(cat => {
+      if (!enchantModifierData[cat]) {
+        enchantModifierData[cat] = { prefix: [], suffix: [] };
+      }
+      enchantModifierData[cat][slot].push(entry);
+    });
+  });
 
   populateModifierDropdowns("weapon");
 }
