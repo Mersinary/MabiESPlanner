@@ -309,3 +309,57 @@ document.getElementById("suffix-select").addEventListener("change", () => {
 
   refreshPanels(lastSlotType, prefixVal, suffixVal);
 });
+
+
+//character information
+
+document.addEventListener("keydown", (e) => {
+  // Ignore typing inside inputs or selects
+  if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+
+  if (e.key.toLowerCase() === "c") {
+    openCharacterPopup();
+  }
+});
+
+function openCharacterPopup() {
+  closeItemPanel(); // reuse your existing close logic
+
+  const panel = document.createElement("div");
+  panel.className = "item-panel";
+
+  panel.innerHTML = `
+    <h3>Character Info</h3>
+
+    <label>Name:</label>
+    <input type="text" id="char-name" class="item-input" value="${localStorage.getItem("char_name") || ""}">
+
+    <label>Level:</label>
+    <input type="number" id="char-level" class="item-input" value="${localStorage.getItem("char_level") || 1}">
+
+    <label>Class:</label>
+    <input type="text" id="char-class" class="item-input" value="${localStorage.getItem("char_class") || ""}">
+
+    <button id="save-char-btn">Save</button>
+    <button id="close-char-btn">Close</button>
+  `;
+
+  document.body.appendChild(panel);
+  currentPanel = panel;
+
+  panel.style.left = "20px";
+  panel.style.top = "20px";
+
+  panel.addEventListener("click", e => e.stopPropagation());
+
+  document.getElementById("save-char-btn").onclick = () => {
+    localStorage.setItem("char_name", document.getElementById("char-name").value);
+    localStorage.setItem("char_level", document.getElementById("char-level").value);
+    localStorage.setItem("char_class", document.getElementById("char-class").value);
+    closeItemPanel();
+  };
+
+  document.getElementById("close-char-btn").onclick = () => {
+    closeItemPanel();
+  };
+}
