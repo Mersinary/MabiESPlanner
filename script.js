@@ -30,40 +30,56 @@ function buildModifierData(rows) {
   const ALL = ["weapon","armor","helmet","shoes","gloves","accessory","shield"];
 
   rows.forEach(row => {
-    const type = row.type.trim().toLowerCase();
+    const type = row.type?.trim().toLowerCase();
     const slot = row.slot?.trim().toLowerCase();
+
+    // Only prefix/suffix rows matter
     if (slot !== "prefix" && slot !== "suffix") return;
 
-    const entry = {
-  name: row.name,
-  min: Number(row.min),
-  max: Number(row.max),
-  price: Number(row.price),
-  condition: row.condition,
-  id: row.id,
-  updated: row.updated,
-  damage: row.damage
-};
-
+    // Determine which categories this row applies to
     let categories;
-
     if (CATEGORY_MAP.hasOwnProperty(type)) {
-      categories = CATEGORY_MAP[type];
+      categories = CATEGORY_MAP[type];   // e.g. "all equipment" → ["weapon","armor",...]
     } else {
-      categories = [type];
+      categories = [type];               // direct category
     }
 
-    if (categories.length === 0) return;
+    // Build the entry object
+    const entry = {
+      name: row.name,
+      min: Number(row.min) || 0,
+      max: Number(row.max) || 0,
+      damage: row.damage?.trim() || "",
+      price: Number(row.price) || 0,
+      updated: row.updated || "",
+      condition: row.condition || ""
+    };
 
+    // Normalize damage type
+    const dmg = entry.damage.trim().toLowerCase();
+
+    // Insert into each category
     categories.forEach(cat => {
+
+      // Initialize category if missing
       if (!enchantModifierData[cat]) {
-        enchantModifierData[cat] = { prefix: [], suffix: [] };
+        enchantModifierData[cat] = {
+          prefix: { Max: [], MA: [], All: [] },
+          suffix: { Max: [], MA: [], All: [] }
+        };
       }
-      enchantModifierData[cat][slot].push(entry);
+
+      // Push into specific damage bucket
+      if (dmg === "max") {
+        enchantModifierData[cat][slot].Max.push(entry);
+      } else if (dmg === "ma") {
+        enchantModifierData[cat][slot].MA.push(entry);
+      }
+
+      // Always push into All
+      enchantModifierData[cat][slot].All.push(entry);
     });
   });
-
-  populateModifierDropdowns("weapon");
 }
 
 function closeItemPanel(e) {
@@ -379,49 +395,51 @@ function applyModifierFilter(filter) {
   const prefixSelect = document.getElementById("prefix-select");
   const suffixSelect = document.getElementById("suffix-select");
 
-  // If dropdowns do not exist, do nothing
   if (!prefixSelect || !suffixSelect) return;
-
-  // If no slot selected, do nothing
   if (!lastSlotName) return;
 
   // Rebuild dropdowns safely
   populateModifierDropdowns(lastSlotType, lastSlotName);
 
-  const data = enchantModifierData[lastSlotType] || { prefix: [], suffix: [] };
+  const data = enchantModifierData[lastSlotType];
+  if (!data) return;
 
-  function matchesFilter(entry) {
-    if (!filter) return true;
+  // Determine which bucket to use
+  let bucket = "All";
+  if (filter === "max") bucket = "Max";
+  if (filter === "ma") bucket = "MA";
 
-    if (filter === "max") return entry.damage?.toLowerCase() === "max";
-    if (filter === "ma") return entry.damage?.toLowerCase() === "ma";
+  const prefixList = data.prefix[bucket];
+  const suffixList = data.suffix[bucket];
 
-    return true;
-  }
-
+  // Clear dropdowns
   prefixSelect.innerHTML = "";
   suffixSelect.innerHTML = "";
 
-  data.prefix.filter(matchesFilter).forEach(p => {
+  // Populate prefix
+  prefixList.forEach(p => {
     const opt = document.createElement("option");
     opt.textContent = `${p.name} (${p.min}–${p.max})`;
     opt.value = JSON.stringify(p);
     prefixSelect.appendChild(opt);
   });
 
-  data.suffix.filter(matchesFilter).forEach(s => {
+  // Populate suffix
+  suffixList.forEach(s => {
     const opt = document.createElement("option");
     opt.textContent = `${s.name} (${s.min}–${s.max})`;
     opt.value = JSON.stringify(s);
     suffixSelect.appendChild(opt);
   });
 
+  // Restore saved selections
   const savedPrefixEnchant = localStorage.getItem(lastSlotName + "_prefixEnchant");
   const savedSuffixEnchant = localStorage.getItem(lastSlotName + "_suffixEnchant");
 
   if (savedPrefixEnchant) prefixSelect.value = savedPrefixEnchant;
   if (savedSuffixEnchant) suffixSelect.value = savedSuffixEnchant;
 
+  // Refresh panel values
   if (currentPanel && currentPanel.querySelector(".prefix-input")) {
     const prefixVal = Number(currentPanel.querySelector(".prefix-input").value);
     const suffixVal = Number(currentPanel.querySelector(".suffix-input").value);
