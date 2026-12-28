@@ -16,10 +16,11 @@ const equipmentSets = JSON.parse(localStorage.getItem("equipmentSets")) || {
    LOAD ENCHANT DATA FROM APPS SCRIPT BACKEND
 ====================================================== */
 
-fetch("https://script.googleusercontent.com/macros/echo?user_content_key=AYwcFursUXGQYnIwSWOawWEDRYtANWhafhOAsvV1x-Yg7W2hr0uLJKbj6pZHsRiuaP8MfpUXHDLxQ-WQGURZoLsuJmqKiejQtF6E-hh5AigIUtPBKcEtjF2Bvbrlwk-lU5JH8hkVKzrROeyksu7hVOnXz823VPt7u_JqGn3BJ6jl2aDnnnZRxqtyXIiM_RgfAaU_K_Is2-no2IdocP2Z1iwJY_-HzCRGVUOmpomPzwmZSuMMhiA5A85eELYDIF75qX96BC998VXxvAGsRDGsFwsujqJ24DQixd1C12AIuQg_&lib=MWmdXRzYlyZKpiJWh1QQFLZroLrSbNd7&api=enchant")
+fetch("https://script.googleusercontent.com/macros/echo?user_content_key=AYwcFuqs8Cjn_X4eJZZltRZNmpcuOnOkYYxDbtvhzRuRMSzGV5VIr0hnP-IMDg7M9thKn_vicbnI9bLWrWJyTJOeg7eJrseUToL0jZpvxyK5B2YstxI9pd9LiOqoSmDjG9wRc6bZj7divLOhmCku47lCJyMAmG87OhZDkHodo11FBXTVW3l9_dqyqSRXjreVeQetnwtCOUhT0Ruiuc-O0892wdYl_RhbKyhtwiW7yDrKyJo5ML43q03eXn8LbkKOyxYe87Af5mH39lYxriHaWs_3MPvidK4PoIdQvii4sM0J&lib=MWmdXRzYlyZKkpiJWh1QQFLZroLrSbNd7&api=enchant")
   .then(r => r.json())
   .then(data => {
     console.log("Enchant data:", data);
+    buildModifierData(data);
   });
 
 function buildModifierData(rows) {
