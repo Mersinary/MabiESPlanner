@@ -362,21 +362,25 @@ function openCharacterPopup() {
   const saved = localStorage.getItem("char_filter") || "";
   document.getElementById("char-filter").value = saved;
 
-  applyModifierFilter(saved);
+  // Only apply filter if an item slot is selected
+  if (lastSlotName) applyModifierFilter(saved);
 
   document.getElementById("char-filter").addEventListener("change", () => {
     const val = document.getElementById("char-filter").value;
     localStorage.setItem("char_filter", val);
-    applyModifierFilter(val);
+
+    if (lastSlotName) applyModifierFilter(val);
   });
 
   document.getElementById("close-char-btn").onclick = () => closeItemPanel();
 }
 
 function applyModifierFilter(filter) {
+  // Prevent crash when no item slot is selected
+  if (!lastSlotName) return;
+
   const type = lastSlotType || "weapon";
 
-  // rebuild dropdowns first
   populateModifierDropdowns(type, lastSlotName);
 
   const prefixSelect = document.getElementById("prefix-select");
@@ -415,16 +419,12 @@ function applyModifierFilter(filter) {
     suffixSelect.appendChild(opt);
   });
 
-  // restore saved selection AFTER filtering
-  if (lastSlotName) {
-    const savedPrefixEnchant = localStorage.getItem(lastSlotName + "_prefixEnchant");
-    const savedSuffixEnchant = localStorage.getItem(lastSlotName + "_suffixEnchant");
+  const savedPrefixEnchant = localStorage.getItem(lastSlotName + "_prefixEnchant");
+  const savedSuffixEnchant = localStorage.getItem(lastSlotName + "_suffixEnchant");
 
-    if (savedPrefixEnchant) prefixSelect.value = savedPrefixEnchant;
-    if (savedSuffixEnchant) suffixSelect.value = savedSuffixEnchant;
-  }
+  if (savedPrefixEnchant) prefixSelect.value = savedPrefixEnchant;
+  if (savedSuffixEnchant) suffixSelect.value = savedSuffixEnchant;
 
-  // refresh cost panel if open
   if (currentPanel && currentPanel.querySelector(".prefix-input")) {
     const prefixVal = Number(currentPanel.querySelector(".prefix-input").value);
     const suffixVal = Number(currentPanel.querySelector(".suffix-input").value);
