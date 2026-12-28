@@ -16,10 +16,11 @@ const equipmentSets = JSON.parse(localStorage.getItem("equipmentSets")) || {
    LOAD ENCHANT DATA FROM APPS SCRIPT BACKEND
 ====================================================== */
 
-fetch("https://script.google.com/macros/s/AKfycbzCc1LtKhNgaehj0EHebWk4_ofqJwuRgi6UQG4dQho/exec?api=enchant")
+fetch("https://script.googleusercontent.com/macros/echo?user_content_key=AYwcFursUXGQYnIwSWOawWEDRYtANWhafhOAsvV1x-Yg7W2hr0uLJKbj6pZHsRiuaP8MfpUXHDLxQ-WQGURZoLsuJmqKiejQtF6E-hh5AigIUtPBKcEtjF2Bvbrlwk-lU5JH8hkVKzrROeyksu7hVOnXz823VPt7u_JqGn3BJ6jl2aDnnnZRxqtyXIiM_RgfAaU_K_Is2-no2IdocP2Z1iwJY_-HzCRGVUOmpomPzwmZSuMMhiA5A85eELYDIF75qX96BC998VXxvAGsRDGsFwsujqJ24DQixd1C12AIuQg_&lib=MWmdXRzYlyZKpiJWh1QQFLZroLrSbNd7&api=enchant")
   .then(r => r.json())
-  .then(rows => buildModifierData(rows))
-  .catch(err => console.error("Failed to load enchant data:", err));
+  .then(data => {
+    console.log("Enchant data:", data);
+  });
 
 function buildModifierData(rows) {
   enchantModifierData = rows.reduce((acc, row) => {
