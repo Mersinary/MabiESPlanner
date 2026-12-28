@@ -1,7 +1,3 @@
-/* ======================================================
-   GLOBAL STATE
-====================================================== */
-
 let lastSlotType = "weapon";
 let enchantModifierData = {};
 let currentPanel = null;
@@ -11,10 +7,6 @@ let lastSlotName = null;
 const equipmentSets = JSON.parse(localStorage.getItem("equipmentSets")) || {
  1: {}, 2: {}, 3: {}, 4: {}
 };
-
-/* ======================================================
-   LOAD ENCHANT DATA FROM APPS SCRIPT BACKEND
-====================================================== */
 
 fetch("https://script.googleusercontent.com/macros/echo?user_content_key=AYwcFuqs8Cjn_X4eJZZltRZNmpcuOnOkYYxDbtvhzRuRMSzGV5VIr0hnP-IMDg7M9thKn_vicbnI9bLWrWJyTJOeg7eJrseUToL0jZpvxyK5B2YstxI9pd9LiOqoSmDjG9wRc6bZj7divLOhmCku47lCJyMAmG87OhZDkHodo11FBXTVW3l9_dqyqSRXjreVeQetnwtCOUhT0Ruiuc-O0892wdYl_RhbKyhtwiW7yDrKyJo5ML43q03eXn8LbkKOyxYe87Af5mH39lYxriHaWs_3MPvidK4PoIdQvii4sM0J&lib=MWmdXRzYlyZKkpiJWh1QQFLZroLrSbNd7&api=enchant")
   .then(r => r.json())
@@ -27,7 +19,6 @@ function buildModifierData(rows) {
   enchantModifierData = rows.reduce((acc, row) => {
     const type = row.type.trim().toLowerCase();
     const slot = row.slot?.trim().toLowerCase();
-
     if (slot !== "prefix" && slot !== "suffix") return acc;
 
     const entry = {
@@ -95,10 +86,6 @@ function buildModifierData(rows) {
   populateModifierDropdowns("weapon");
 }
 
-/* ======================================================
-   POPUP PANEL
-====================================================== */
-
 function closeItemPanel(e) {
   if (currentPanel && currentPanel.contains(e?.target)) return;
   if (currentPanel) currentPanel.remove();
@@ -157,10 +144,6 @@ function openItemPanel(slot) {
   document.addEventListener("click", closeItemPanel);
 }
 
-/* ======================================================
-   COST CALCULATION
-====================================================== */
-
 function getSelectedEnchant(slotType) {
   const prefixSelect = document.getElementById("prefix-select");
   const suffixSelect = document.getElementById("suffix-select");
@@ -215,20 +198,12 @@ function handleInputChange(panel, slotType, slot) {
   refreshPanels(slotType, prefixVal, suffixVal);
 }
 
-/* ======================================================
-   SLOT CLICK
-====================================================== */
-
 document.querySelectorAll(".slot").forEach(slot => {
   slot.addEventListener("click", e => {
     e.stopPropagation();
     openItemPanel(slot);
   });
 });
-
-/* ======================================================
-   SET SAVING / LOADING
-====================================================== */
 
 function saveCurrentSet() {
   document.querySelectorAll('.slot').forEach(slot => {
@@ -264,10 +239,6 @@ document.querySelectorAll('.set-btn').forEach(btn => {
 });
 
 loadSet(1);
-
-/* ======================================================
-   MODIFIER DROPDOWNS
-====================================================== */
 
 function populateModifierDropdowns(type) {
   const prefixSelect = document.getElementById("prefix-select");
