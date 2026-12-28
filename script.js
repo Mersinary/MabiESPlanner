@@ -1,7 +1,7 @@
 let lastSlotType = "weapon";
 let enchantModifierData = {};
 let currentPanel = null;
-let activeSet = 1;
+let activeSet = 2;
 let lastSlotName = null;
 
 const equipmentSets = JSON.parse(localStorage.getItem("equipmentSets")) || {
