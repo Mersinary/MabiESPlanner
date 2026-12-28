@@ -148,23 +148,25 @@ function computeCost(prefixObj, suffixObj, prefixVal, suffixVal) {
   let out = "";
 
   function section(obj, val, label) {
-    if (!obj) return "";
+  if (!obj) return "";
 
-    const minDiff = obj.min - val;
-    const maxDiff = obj.max - val;
+  const minDiff = obj.min - val;
+  const maxDiff = obj.max - val;
 
-    let txt = `<b>${obj.name} (${label}) ${obj.price}</b><br>`;
+  const priceFormatted = obj.price.toLocaleString();
 
-    txt += minDiff > 0
-      ? `• ${minDiff} min roll cost ${(obj.price / minDiff).toFixed(2)} per point<br>`
-      : `• MIN Roll reached or exceeded<br>`;
+  let txt = `<b>${obj.name} (${label}) ${priceFormatted}</b><br>`;
 
-    txt += maxDiff > 0
-      ? `• ${maxDiff} max roll cost ${(obj.price / maxDiff).toFixed(2)} per point<br>`
-      : `• MAX Roll reached or exceeded<br>`;
+  txt += minDiff > 0
+    ? `• ${minDiff} min roll cost ${Number(obj.price / minDiff).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} per point<br>`
+    : `• MIN Roll reached or exceeded<br>`;
 
-    return txt + "<br>";
-  }
+  txt += maxDiff > 0
+    ? `• ${maxDiff} max roll cost ${Number(obj.price / maxDiff).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} per point<br>`
+    : `• MAX Roll reached or exceeded<br>`;
+
+  return txt + "<br>";
+}
 
   out += section(prefixObj, prefixVal, "Prefix");
   out += section(suffixObj, suffixVal, "Suffix");
