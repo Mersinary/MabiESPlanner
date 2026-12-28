@@ -314,33 +314,34 @@ document.getElementById("suffix-select").addEventListener("change", () => {
 //character information
 
 document.addEventListener("keydown", (e) => {
-  // Ignore typing inside inputs or selects
   if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
 
   if (e.key.toLowerCase() === "c") {
-    openCharacterPopup();
+    if (currentPanel && currentPanel.dataset.type === "character") {
+      closeItemPanel();
+    } else {
+      openCharacterPopup();
+    }
   }
 });
 
 function openCharacterPopup() {
-  closeItemPanel(); // reuse your existing close logic
+  closeItemPanel();
 
   const panel = document.createElement("div");
   panel.className = "item-panel";
+  panel.dataset.type = "character"; // important so C knows which panel to close
 
   panel.innerHTML = `
-    <h3>Character Info</h3>
+    <h3>Character Settings</h3>
 
-    <label>Name:</label>
-    <input type="text" id="char-name" class="item-input" value="${localStorage.getItem("char_name") || ""}">
+    <label>Filter Modifiers:</label>
+    <select id="char-filter" class="item-input">
+      <option value="">Show All</option>
+      <option value="max">MAX Only</option>
+      <option value="ma">MA Only</option>
+    </select>
 
-    <label>Level:</label>
-    <input type="number" id="char-level" class="item-input" value="${localStorage.getItem("char_level") || 1}">
-
-    <label>Class:</label>
-    <input type="text" id="char-class" class="item-input" value="${localStorage.getItem("char_class") || ""}">
-
-    <button id="save-char-btn">Save</button>
     <button id="close-char-btn">Close</button>
   `;
 
@@ -352,14 +353,61 @@ function openCharacterPopup() {
 
   panel.addEventListener("click", e => e.stopPropagation());
 
-  document.getElementById("save-char-btn").onclick = () => {
-    localStorage.setItem("char_name", document.getElementById("char-name").value);
-    localStorage.setItem("char_level", document.getElementById("char-level").value);
-    localStorage.setItem("char_class", document.getElementById("char-class").value);
-    closeItemPanel();
-  };
+  // Restore saved filter
+  const saved = localStorage.getItem("char_filter") || "";
+  document.getElementById("char-filter").value = saved;
 
-  document.getElementById("close-char-btn").onclick = () => {
-    closeItemPanel();
-  };
+  // Apply filter immediately
+  applyModifierFilter(saved);
+
+  // Save + apply on change
+  document.getElementById("char-filter").addEventListener("change", () => {
+    const val = document.getElementById("char-filter").value;
+    localStorage.setItem("char_filter", val);
+    applyModifierFilter(val);
+  });
+
+  document.getElementById("close-char-btn").onclick = () => closeItemPanel();
+}
+
+function applyModifierFilter(filter) {
+  const prefixSelect = document.getElementById("prefix-select");
+  const suffixSelect = document.getElementById("suffix-select");
+
+  const type = lastSlotType || "weapon";
+  const data = enchantModifierData[type] || { prefix: [], suffix: [] };
+
+  function matchesFilter(entry) {
+    if (!filter) return true;
+    const name = entry.name.toLowerCase();
+    return name.includes(filter);
+  }
+
+  prefixSelect.innerHTML = "";
+  suffixSelect.innerHTML = "";
+
+  data.prefix
+    .filter(matchesFilter)
+    .forEach(p => {
+      const opt = document.createElement("option");
+      opt.textContent = `${p.name} (${p.min}–${p.max})`;
+      opt.value = JSON.stringify(p);
+      prefixSelect.appendChild(opt);
+    });
+
+  data.suffix
+    .filter(matchesFilter)
+    .forEach(s => {
+      const opt = document.createElement("option");
+      opt.textContent = `${s.name} (${s.min}–${s.max})`;
+      opt.value = JSON.stringify(s);
+      suffixSelect.appendChild(opt);
+    });
+
+  // Refresh cost panel if open
+  if (currentPanel && currentPanel.querySelector(".prefix-input")) {
+    const prefixVal = Number(currentPanel.querySelector(".prefix-input").value);
+    const suffixVal = Number(currentPanel.querySelector(".suffix-input").value);
+    refreshPanels(type, prefixVal, suffixVal);
+  }
 }
