@@ -67,8 +67,14 @@ function buildModifierData(rows) {
 }
 
 function closeItemPanel(e) {
-  if (currentPanel && currentPanel.contains(e?.target)) return;
-  if (currentPanel) currentPanel.remove();
+  if (!currentPanel) return;
+
+  // If clicking inside the panel but NOT the close button, do nothing
+  if (e && currentPanel.contains(e.target) && !e.target.closest("#close-char-btn")) {
+    return;
+  }
+
+  currentPanel.remove();
   currentPanel = null;
 }
 
@@ -330,7 +336,7 @@ function openCharacterPopup() {
 
   const panel = document.createElement("div");
   panel.className = "item-panel";
-  panel.dataset.type = "character"; // important so C knows which panel to close
+  panel.dataset.type = "character";
 
   panel.innerHTML = `
     <h3>Character Settings</h3>
@@ -353,14 +359,11 @@ function openCharacterPopup() {
 
   panel.addEventListener("click", e => e.stopPropagation());
 
-  // Restore saved filter
   const saved = localStorage.getItem("char_filter") || "";
   document.getElementById("char-filter").value = saved;
 
-  // Apply filter immediately
   applyModifierFilter(saved);
 
-  // Save + apply on change
   document.getElementById("char-filter").addEventListener("change", () => {
     const val = document.getElementById("char-filter").value;
     localStorage.setItem("char_filter", val);
@@ -373,7 +376,7 @@ function openCharacterPopup() {
 function applyModifierFilter(filter) {
   const type = lastSlotType || "weapon";
 
-  // repopulate first
+  // rebuild dropdowns first
   populateModifierDropdowns(type, lastSlotName);
 
   const prefixSelect = document.getElementById("prefix-select");
@@ -412,7 +415,7 @@ function applyModifierFilter(filter) {
     suffixSelect.appendChild(opt);
   });
 
-  // Restore saved enchant selection AFTER filtering
+  // restore saved selection AFTER filtering
   if (lastSlotName) {
     const savedPrefixEnchant = localStorage.getItem(lastSlotName + "_prefixEnchant");
     const savedSuffixEnchant = localStorage.getItem(lastSlotName + "_suffixEnchant");
@@ -421,10 +424,11 @@ function applyModifierFilter(filter) {
     if (savedSuffixEnchant) suffixSelect.value = savedSuffixEnchant;
   }
 
-  // Refresh cost panel if open
+  // refresh cost panel if open
   if (currentPanel && currentPanel.querySelector(".prefix-input")) {
     const prefixVal = Number(currentPanel.querySelector(".prefix-input").value);
     const suffixVal = Number(currentPanel.querySelector(".suffix-input").value);
     refreshPanels(type, prefixVal, suffixVal);
   }
+}
 }
