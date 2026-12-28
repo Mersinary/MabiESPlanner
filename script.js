@@ -17,7 +17,7 @@ const CATEGORY_MAP = {
   "kitchen": [] // ignored
 };
 
-fetch("https://script.googleusercontent.com/macros/echo?user_content_key=AYwcFuqs8Cjn_X4eJZZltRZNmpcuOnOkYYxDbtvhzRuRMSzGV5VIr0hnP-IMDg7M9thKn_vicbnI9bLWrWJyTJOeg7eJrseUToL0jZpvxyK5B2YstxI9pd9LiOqoSmDjG9wRc6bZj7divLOhmCku47lCJyMAmG87OhZDkHodo11FBXTVW3l9_dqyqSRXjreVeQetnwtCOUhT0Ruiuc-O0892wdYl_RhbKyhtwiW7yDrKyJo5ML43q03eXn8LbkKOyxYe87Af5mH39lYxriHaWs_3MPvidK4PoIdQvii4sM0J&lib=MWmdXRzYlyZKkpiJWh1QQFLZroLrSbNd7&api=enchant")
+fetch("https://script.google.com/macros/s/AKfycbxydNomD_kYWhIiYwNLV6y1hfZVnb3UPeDm0ZyfMMUh1lQVM5aTjTooTFemolrBRG98/exec?mode=api")
   .then(r => r.json())
   .then(data => {
     console.log("Enchant data:", data);
