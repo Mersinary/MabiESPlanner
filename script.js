@@ -371,38 +371,55 @@ function openCharacterPopup() {
 }
 
 function applyModifierFilter(filter) {
+  const type = lastSlotType || "weapon";
+
+  // repopulate first
+  populateModifierDropdowns(type, lastSlotName);
+
   const prefixSelect = document.getElementById("prefix-select");
   const suffixSelect = document.getElementById("suffix-select");
 
-  const type = lastSlotType || "weapon";
   const data = enchantModifierData[type] || { prefix: [], suffix: [] };
 
   function matchesFilter(entry) {
     if (!filter) return true;
-    const name = entry.name.toLowerCase();
-    return name.includes(filter);
+
+    if (filter === "max") {
+      return entry.damage && entry.damage.toLowerCase() === "max";
+    }
+
+    if (filter === "ma") {
+      return entry.damage && entry.damage.toLowerCase() === "ma";
+    }
+
+    return true;
   }
 
   prefixSelect.innerHTML = "";
   suffixSelect.innerHTML = "";
 
-  data.prefix
-    .filter(matchesFilter)
-    .forEach(p => {
-      const opt = document.createElement("option");
-      opt.textContent = `${p.name} (${p.min}–${p.max})`;
-      opt.value = JSON.stringify(p);
-      prefixSelect.appendChild(opt);
-    });
+  data.prefix.filter(matchesFilter).forEach(p => {
+    const opt = document.createElement("option");
+    opt.textContent = `${p.name} (${p.min}–${p.max})`;
+    opt.value = JSON.stringify(p);
+    prefixSelect.appendChild(opt);
+  });
 
-  data.suffix
-    .filter(matchesFilter)
-    .forEach(s => {
-      const opt = document.createElement("option");
-      opt.textContent = `${s.name} (${s.min}–${s.max})`;
-      opt.value = JSON.stringify(s);
-      suffixSelect.appendChild(opt);
-    });
+  data.suffix.filter(matchesFilter).forEach(s => {
+    const opt = document.createElement("option");
+    opt.textContent = `${s.name} (${s.min}–${s.max})`;
+    opt.value = JSON.stringify(s);
+    suffixSelect.appendChild(opt);
+  });
+
+  // Restore saved enchant selection AFTER filtering
+  if (lastSlotName) {
+    const savedPrefixEnchant = localStorage.getItem(lastSlotName + "_prefixEnchant");
+    const savedSuffixEnchant = localStorage.getItem(lastSlotName + "_suffixEnchant");
+
+    if (savedPrefixEnchant) prefixSelect.value = savedPrefixEnchant;
+    if (savedSuffixEnchant) suffixSelect.value = savedSuffixEnchant;
+  }
 
   // Refresh cost panel if open
   if (currentPanel && currentPanel.querySelector(".prefix-input")) {
