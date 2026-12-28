@@ -155,14 +155,14 @@ function computeCost(prefixObj, suffixObj, prefixVal, suffixVal) {
 
   const priceFormatted = obj.price.toLocaleString();
 
-  let txt = `<b>${obj.name} (${label}) ${priceFormatted}G</b><br>`;
+  let txt = `<b>${obj.name} (${label}) ${priceFormatted} G</b><br>`;
 
   txt += minDiff > 0
-  ? `• ${minDiff} min roll cost ${Math.round(obj.price / minDiff).toLocaleString()}G per point<br>`
+  ? `• ${minDiff} min roll cost ${Math.round(obj.price / minDiff).toLocaleString()} G per point<br>`
   : `• MIN Roll reached or exceeded<br>`;
 
   txt += maxDiff > 0
-  ? `• ${maxDiff} max roll cost ${Math.round(obj.price / maxDiff).toLocaleString()}G per point<br>`
+  ? `• ${maxDiff} max roll cost ${Math.round(obj.price / maxDiff).toLocaleString()} G per point<br>`
   : `• MAX Roll reached or exceeded<br>`;
 
   return txt + "<br>";
