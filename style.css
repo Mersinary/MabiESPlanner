@@ -1,0 +1,169 @@
+body {
+  font-family: Arial, sans-serif;
+  background: #1e1e2e;
+  color: white;
+  padding: 30px;
+}
+
+h1 {
+  color: #89b4fa;
+}
+
+button {
+  background: #89b4fa;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+/* Layout */
+.layout-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 200px;
+}
+
+.equip-window {
+  width: 300px;
+  background: #1c2a3a;
+  border: 2px solid #4a5a70;
+  padding: 12px;
+  margin: 20px 0;
+  border-radius: 6px;
+  transform: scale(1.5);
+  transform-origin: top left;
+  z-index: 2;
+}
+
+.modifier-panel {
+  background: #1c2a3a;
+  border: 2px solid #4a5a70;
+  padding: 16px;
+  border-radius: 6px;
+  width: 260px;
+  color: #dce7f5;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.modifier-panel h3 {
+  margin: 0;
+  font-size: 20px;
+  color: #89b4fa;
+  text-align: center;
+}
+
+.mod-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mod-row label {
+  font-size: 14px;
+  color: #dce7f5;
+}
+
+.mod-row select {
+  background: #0f1a27;
+  border: 1px solid #6f8aa8;
+  color: #dce7f5;
+  padding: 6px;
+  border-radius: 50px;
+}
+
+.row {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+/* Slot styles */
+.slot {
+  background: #0f1a27;
+  border: 2px solid #6f8aa8;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #dce7f5;
+  font-size: 12px;
+  text-align: center;
+  user-select: none;
+}
+
+.accessory {
+  width: 64px;
+  height: 64px;
+}
+
+.weapon, .armor {
+  width: 64px;
+  height: 128px;
+}
+
+.helmet, .shoes, .robe, .gloves {
+  width: 64px;
+  height: 64px;
+}
+
+.slot:hover {
+  border-color: #9bb7d9;
+  box-shadow: 0 0 6px #9bb7d9;
+  cursor: pointer;
+}
+
+.slot:active {
+  border-color: #cfe3ff;
+}
+
+/* Popup panel */
+.item-panel {
+  position: absolute;
+  background: #1c2a3a;
+  border: 2px solid #4a5a70;
+  padding: 10px;
+  width: 160px;
+  border-radius: 6px;
+  z-index: 999;
+}
+
+.item-input {
+  width: 100%;
+  padding: 4px;
+  margin-bottom: 8px;
+  background: #0f1a27;
+  border: 1px solid #6f8aa8;
+  color: #dce7f5;
+  border-radius: 4px;
+}
+
+.apply-btn {
+  width: 100%;
+  padding: 6px;
+  background: #2f4a63;
+  border: none;
+  color: #dce7f5;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.apply-btn:hover {
+  background: #3f5a73;
+}
+
+.set-btn {
+  padding: 4px 8px;
+  margin-right: 4px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.set-btn.active {
+  background: #4a7;
+  color: white;
+}
