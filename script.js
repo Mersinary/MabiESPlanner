@@ -385,4 +385,3 @@ function applyModifierFilter() {
     refreshPanels(lastSlotType, saved("prefix"), saved("suffix"));
   });
 });
-}
