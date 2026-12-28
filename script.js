@@ -148,24 +148,30 @@ function computeCost(prefixObj, suffixObj, prefixVal, suffixVal) {
   let out = "";
 
   function section(obj, val, label) {
-  if (!obj) return "";
+    if (!obj) return "";
 
-  const minDiff = obj.min - val;
-  const maxDiff = obj.max - val;
+    const minDiff = Number(obj.min) - Number(val);
+    const maxDiff = Number(obj.max) - Number(val);
 
-  const priceFormatted = obj.price.toLocaleString();
+    const priceFormatted = Number(obj.price).toLocaleString();
 
-  let txt = `<b>${obj.name} (${label}) ${priceFormatted} G</b><br>`;
+    let txt = `<b>${obj.name} (${label}) ${priceFormatted} G</b><br>`;
 
-  txt += minDiff > 0
-  ? `• ${minDiff} min roll cost ${Math.round(obj.price / minDiff).toLocaleString()} G per point<br>`
-  : `• MIN Roll reached or exceeded<br>`;
+    txt += minDiff > 0
+      ? `• ${minDiff} min roll cost ${Math.round(Number(obj.price) / minDiff).toLocaleString()} G per point<br>`
+      : `• MIN Roll reached or exceeded<br>`;
 
-  txt += maxDiff > 0
-  ? `• ${maxDiff} max roll cost ${Math.round(obj.price / maxDiff).toLocaleString()} G per point<br>`
-  : `• MAX Roll reached or exceeded<br>`;
+    txt += maxDiff > 0
+      ? `• ${maxDiff} max roll cost ${Math.round(Number(obj.price) / maxDiff).toLocaleString()} G per point<br>`
+      : `• MAX Roll reached or exceeded<br>`;
 
-  return txt + "<br>";
+    return txt + "<br>";
+  }
+
+  out += section(prefixObj, prefixVal, "Prefix");
+  out += section(suffixObj, suffixVal, "Suffix");
+
+  return out || "Enter values to calculate.";
 }
 
   out += section(prefixObj, prefixVal, "Prefix");
