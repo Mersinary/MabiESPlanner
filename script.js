@@ -35,14 +35,14 @@ function buildModifierData(rows) {
     if (slot !== "prefix" && slot !== "suffix") return;
 
     const entry = {
-      name: row.name,
-      min: row.min,
-      max: row.max,
-      price: row.price,
-      condition: row.condition,
-      id: row.id,
-      updated: row.updated
-    };
+  name: row.name,
+  min: Number(row.min),
+  max: Number(row.max),
+  price: Number(row.price),
+  condition: row.condition,
+  id: row.id,
+  updated: row.updated
+};
 
     let categories;
 
