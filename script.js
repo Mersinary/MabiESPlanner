@@ -333,7 +333,7 @@ function openCharacterPopup() {
   panel.dataset.type = "character"; // important so C knows which panel to close
 
   panel.innerHTML = `
-    <h3>Character 1 Settings</h3>
+    <h3>Character Settings</h3>
 
     <label>Filter Modifiers:</label>
     <select id="char-filter" class="item-input">
