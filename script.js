@@ -411,9 +411,11 @@ function openCharacterPopup() {
 
   const info = JSON.parse(localStorage.getItem("char_info") || "{}");
 
-  const field = (key, label, type = "number") => `
-    <label>${label}</label>
-    <input type="${type}" class="item-input" data-key="${key}">`;
+  const field = (key, label, type = "number") => {
+    const pair = `<label>${label}</label><input type="${type}" class="item-input" data-key="${key}">`;
+    return ['matk','fire','water','wind','earth'].includes(key)
+      ? `<div class="char-stat-row" data-stat-row="${key}">${pair}</div>` : pair;
+  };
 
   const dropdown = (key, label, list) => `
     <label>${label}</label>
@@ -480,18 +482,175 @@ function openCharacterPopup() {
   currentPanel = panel;
   panel.addEventListener("click", e => e.stopPropagation());
 
-  panel.querySelectorAll("[data-key]").forEach(el => {
+    // Fury Fighter keeps unrelated stats saved, but hides their inputs.
+    function updateFuryFields() {
+      const fury = panel.querySelector('[data-key="arcana"]')?.value === 'Fury Fighter';
+      for (const key of ['matk','fire','water','wind','earth']) {
+        const input = panel.querySelector(`[data-key="${key}"]`);
+        if (!input) continue;
+        const row = input.closest('.char-stat-row');
+        if (row) row.hidden = fury;
+        else {
+          input.hidden = fury;
+          const label = input.previousElementSibling;
+          if (label?.tagName === 'LABEL') label.hidden = fury;
+        }
+      }
+    }
+    const arcanaSelect = panel.querySelector('[data-key="arcana"]');
+    const awakeningButton = document.createElement('button');
+    awakeningButton.type = 'button';
+    awakeningButton.id = 'open-awakening';
+    awakeningButton.textContent = 'Awakening';
+    awakeningButton.title = 'Configure Arcana Awakening level';
+    awakeningButton.addEventListener('click', openAwakeningPopup);
+    const arcanaActions = document.createElement('div');
+    arcanaActions.className = 'arcana-actions';
+    arcanaSelect.replaceWith(arcanaActions);
+    arcanaActions.append(arcanaSelect, awakeningButton);
+    panel.querySelectorAll("[data-key]").forEach(el => {
     el.value = info[el.dataset.key] || "";
     el.addEventListener("input", () => {
       info[el.dataset.key] = el.value;
       localStorage.setItem("char_info", JSON.stringify(info));
-        if(el.dataset.key === "arcana") { drawDebuffs(); renderSkills(); }
+        if(el.dataset.key === "arcana") updateFuryFields();
+        drawDebuffs(); renderSkills();
     });
   });
 
-  panel.querySelector("#close-char-btn").onclick = () => closeItemPanel();
+    updateFuryFields();
+    panel.querySelector("#close-char-btn").onclick = () => closeItemPanel();
 }
 
+  // Rune definitions and three-rune synergies from Nexon's Part 1 patch notes.
+  const SPECIAL_RUNES = ['Beithe','Fearn','Nin','Luis','Sail'];
+  const REGULAR_RUNES = ['Ailm','Cert','Coll','Dair','Ebhadh','Edad','Emancholl','Gort','Gétal','Idad','Iphin','Muin','Onn','Peithe','Ruis','Straiph','Tinne','Uilleand','Óir','Úath','Úr'];
+  const RUNE_GRADES = {Fine:1,Exquisite:2,Masterwork:3};
+  const RUNE_SYNERGIES = {
+    'Elemental Knight': [
+      ['Dynavolt Smash: Thunderblade',['Beithe','Coll','Cert']],
+      ['Blazing Assault Slash: Full Combustion',['Nin','Ruis','Úr']]],
+    'Harmonic Saint': [
+      ['Pulse of Purification: Resonance',['Sail','Óir','Peithe']],
+      ['Resonant Litany: Earsplitter',['Nin','Tinne','Muin']]],
+    'Dark Diviner': [
+      ['Polar Vortex: Hoarfrost',['Beithe','Straiph','Uilleand']],
+      ['Shadow Flare: Purgation',['Luis','Úath','Onn']]],
+    'Alchemic Sharpshooter': [
+      ['Tri-Assault: Concurrence',['Fearn','Idad','Ebhadh']],
+      ['Aqua Volley: Torrent',['Sail','Dair','Edad']]],
+    'Sacred Guardian': [
+      ['Zealous Conviction: Enforcer',['Luis','Tinne','Onn']],
+      ['Rend Armor: Bulwark',['Sail','Gort','Idad']]],
+    'Explosive Vanguard': [
+      ['Drill Charge: Whirlwind',['Nin','Dair','Peithe']],
+      ['Dreadnought Burst: Detonator',['Beithe','Edad','Ebhadh']]],
+    'Arsenal Gunner': [
+      ['Heavy Artillery: Bombardment',['Fearn','Gort','Óir']],
+      ['Detonation: Lock On',['Beithe','Úath','Iphin']]],
+    'Forbidden Alchemist': [
+      ['Fangs of Stone: Compression',['Sail','Ailm','Ebhadh']],
+      ['Chemical Carnival: Backdraft',['Luis','Coll','Úr']]],
+    'Melodic Puppeteer': [
+      ['Cutting Chorus: Crescendo',['Luis','Gétal','Straiph']],
+      ['Downbeat Drop: Ensemble',['Fearn','Muin','Iphin']]],
+    'Blazing Brawler': [
+      ['Piercing Gale: Charge',['Nin','Ailm','Emancholl']],
+      ['Radiant Storm: Pinnacle',['Fearn','Cert','Uilleand']]]
+  };
+  // Local project calls Blazing Brawler "Fury Fighter".
+  RUNE_SYNERGIES['Fury Fighter'] = RUNE_SYNERGIES['Blazing Brawler'];
+  function findRuneSynergies(arcana,runes) {
+    const equipped=runes.filter(r=>r.name && RUNE_GRADES[r.grade]);
+    return (RUNE_SYNERGIES[arcana]||[]).flatMap(([name,required])=>{
+      const chosen=required.map(n=>equipped.find(r=>r.name===n));
+      if(chosen.some(r=>!r))return [];
+      return [{name,required,gradeTotal:chosen.reduce((sum,r)=>sum+RUNE_GRADES[r.grade],0)}];
+    });
+  }
+  // Rune data is saved independently for each Arcana. Rune effects are not calculated yet.
+  function openAwakeningPopup() {
+    document.querySelector('.awakening-overlay')?.remove();
+    const arcana = JSON.parse(localStorage.getItem('char_info') || '{}').arcana || 'Unselected';
+    const key = `mabi_awakening_runes_${arcana}`;
+    let saved;
+    try { saved = JSON.parse(localStorage.getItem(key) || '[]'); } catch { saved = []; }
+    const runes = Array.from({length:5},(_,i)=>({name:String(saved[i]?.name||''),grade:SPECIAL_RUNES.includes(saved[i]?.name)?'Masterwork':(RUNE_GRADES[saved[i]?.grade]?saved[i].grade:'Fine'),lines:Array.from({length:3},(_,j)=>String(saved[i]?.lines?.[j]||''))}));
+    const overlay=document.createElement('div');overlay.className='awakening-overlay';
+    const modal=document.createElement('section');modal.className='awakening-modal';modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');
+    const title=document.createElement('h2');title.textContent='Arcana Awakening';modal.append(title);
+    const caption=document.createElement('p');caption.textContent=`${arcana} • Choose rune names and rarity. Lines unlock by grade.`;modal.append(caption);
+    const levelLabel=document.createElement('label');levelLabel.textContent='Awakening level (0–50)';
+    const levelSelect=document.createElement('select');levelSelect.className='awakening-level';
+    for(let i=0;i<=50;i++){const opt=document.createElement('option');opt.value=i;opt.textContent=`Level ${i}`;levelSelect.append(opt)}
+    levelSelect.value=awakeningLevel();levelLabel.append(levelSelect);modal.append(levelLabel);
+    const bonus=document.createElement('p');bonus.className='awakening-bonus';
+    const updateBonus=()=>bonus.textContent=`Arcana base bonus: +${(Number(levelSelect.value)*.1).toFixed(1)}%`;
+    levelSelect.addEventListener('change',updateBonus);updateBonus();modal.append(bonus);
+    const ring=document.createElement('div');ring.className='rune-ring';
+    const center=document.createElement('div');center.className='rune-center';center.textContent='?';ring.append(center);
+    const matchInfo=document.createElement('p');matchInfo.className='rune-match';
+    const updateMatch=()=>{
+      const matched=findRuneSynergies(arcana,runes);
+      matchInfo.textContent=matched.length
+        ? matched.map(m=>`${m.name}: Active · rarity total ${m.gradeTotal}/9 (strength pending)`).join(' | ')
+        : 'No Arcana synergy active. Equip the three required rune names.';
+      center.textContent=matched.length?'✓':'?';
+    };
+    const editSlot=index=>{
+      const editor=document.createElement('div');editor.className='rune-editor';
+      const head=document.createElement('h3');head.textContent=`Rune slot ${index+1}`;editor.append(head);
+      const nameLabel=document.createElement('label');nameLabel.textContent='Rune name';
+      const nameInput=document.createElement('select');
+      for(const name of ['',...SPECIAL_RUNES,...REGULAR_RUNES]){
+        const option=document.createElement('option');option.value=name;option.textContent=name||'Select a rune';nameInput.append(option);
+      }
+      nameInput.value=runes[index].name;nameLabel.append(nameInput);editor.append(nameLabel);
+      const gradeLabel=document.createElement('label');gradeLabel.textContent='Rarity';
+      const gradeInput=document.createElement('select');
+      for(const grade of Object.keys(RUNE_GRADES)){
+        const option=document.createElement('option');option.value=grade;option.textContent=`${grade} (grade ${RUNE_GRADES[grade]})`;gradeInput.append(option);
+      }
+      const updateGrade=()=>{
+        const special=SPECIAL_RUNES.includes(nameInput.value);
+        if(special)gradeInput.value='Masterwork';
+        gradeInput.disabled=special;
+        gradeLabel.title=special?'Special runes are Masterwork only':'';
+        const max=RUNE_GRADES[gradeInput.value];
+        lines.forEach((input,i)=>{
+          input.closest('label').hidden=i>=max;
+          if(i>=max)input.value='';
+        });
+      };
+      gradeInput.value=runes[index].grade;gradeLabel.append(gradeInput);editor.append(gradeLabel);
+      const lines=[];
+      for(let j=0;j<3;j++){
+        const l=document.createElement('label');l.textContent=`Rune line ${j+1}`;
+        const input=document.createElement('input');input.type='text';input.maxLength=100;input.placeholder='Modifier name / level (placeholder)';input.value=runes[index].lines[j];l.append(input);editor.append(l);lines.push(input);
+      }
+      nameInput.addEventListener('change',updateGrade);gradeInput.addEventListener('change',updateGrade);updateGrade();
+      const actions=document.createElement('div');actions.className='rune-editor-actions';
+      const apply=document.createElement('button');apply.type='button';apply.textContent='Apply';
+      apply.onclick=()=>{runes[index]={name:nameInput.value,grade:gradeInput.value,lines:lines.map(el=>el.value.trim())};editor.remove();renderSlots();updateMatch()};
+      const clear=document.createElement('button');clear.type='button';clear.textContent='Clear slot';clear.onclick=()=>{runes[index]={name:'',grade:'Fine',lines:['','','']};editor.remove();renderSlots();updateMatch()};
+      const back=document.createElement('button');back.type='button';back.textContent='Cancel';back.onclick=()=>editor.remove();
+      actions.append(apply,clear,back);editor.append(actions);modal.append(editor);nameInput.focus();
+    };
+    const slots=[];
+    for(let i=0;i<5;i++){
+      const button=document.createElement('button');button.type='button';button.className=`rune-slot rune-slot-${i}`;
+      button.setAttribute('aria-label',`Edit rune slot ${i+1}`);button.onclick=()=>{modal.querySelector('.rune-editor')?.remove();editSlot(i)};
+      ring.append(button);slots.push(button);
+    }
+    const renderSlots=()=>slots.forEach((button,i)=>{button.textContent=runes[i].name?`${runes[i].name} · ${runes[i].grade}`:'+';button.title=runes[i].name||`Add rune ${i+1}`;button.classList.toggle('filled',Boolean(runes[i].name))});
+    renderSlots();updateMatch();modal.append(ring,matchInfo);
+    const actions=document.createElement('div');actions.className='awakening-actions';
+    const save=document.createElement('button');save.type='button';save.textContent='Save Awakening';
+    save.onclick=()=>{localStorage.setItem('awakening_level',levelSelect.value);localStorage.setItem(key,JSON.stringify(runes));overlay.remove();renderSkills()};
+    const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Cancel';cancel.onclick=()=>overlay.remove();
+    actions.append(save,cancel);modal.append(actions);overlay.append(modal);document.body.append(overlay);
+    overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.remove()});
+  }
 function applyModifierFilter() {
   if (lastSlotName) populateModifierDropdowns(lastSlotType, lastSlotName);
 }
@@ -535,7 +694,7 @@ const BUFFS = [
  {id:'absFury',name:'Absolute Fury',pct:15},
  {id:'hangedMan',name:'Hanged Man',pct:3.8},
  {id:'pet',name:'Foxyquin/Whale/Bunbun',pct:10},
- {id:'phantasm',name:'Phantasmal Sight',pct:30},
+ {id:'phantasm',name:'Phantasmal Sight',pct:3},
  {id:'exploit',name:'Exploit Weakness',pct:15},
  {id:'fateweaver',name:'Fateweaver 5',pct:3}
 ];
@@ -553,9 +712,9 @@ function effectPct(b) {
  case 'deathMark': return 53 + 3*Number(setOn(b.id)) + .25*level(b.id,'reforge',20);
  case 'supportShot': return (48+.3*level(b.id,'glyph',10))*(1+.15*Number(setOn(b.id)));
  case 'rageImpact': return 15+2*Number(setOn(b.id))+.3*level(b.id,'glyph',10);
- case 'absFury': return 15+2*Number(setOn(b.id))+.3*level(b.id,'reforge',20);
+ case 'absFury': return 15; // Second-title bonus pending confirmed value
  case 'pet': return effectSettings.pet?.variant==='bunbun'?15:10;
- case 'phantasm': return 30+(Number(effectSettings.phantasm?.emblemOn)===1?Math.max(0,2-.01):0);
+ case 'phantasm': return 3 + .4*level(b.id,'level',5);
  default: return b.pct;
  }
 }
@@ -682,6 +841,27 @@ const WEAPONS = {
   }
 };
 
+// Bonus damage sources are additive percentages, not separate multipliers.
+const BONUS_SOURCES = [
+ {id:'bonusConjunction',name:'Conjunction',pct:3},
+ {id:'spiritAnalysis',name:'Spirit: Analysis',pct:10},
+ {id:'spiritEnrage',name:'Spirit: Enrage',pct:10},
+ {id:'ladeca',name:'Ladeca',pct:5},
+ {id:'keenEye',name:"Cwn Annwn's Keen Eye",pct:3},
+ {id:'spiritAwakening',name:'Spirit Awakening',pct:25}
+];
+const bonusActive = () => {try{return JSON.parse(localStorage.getItem('mabi_bonus_active')||'[]')}catch{return []}};
+const bonusSettings = (()=>{try{return JSON.parse(localStorage.getItem('mabi_bonus_settings')||'{}')}catch{return {}}})();
+const bonusPct = id => id==='bonusConjunction' ? Math.max(0,Number(bonusSettings.conjunction ?? 3)) : BONUS_SOURCES.find(x=>x.id===id)?.pct||0;
+const bonusTotals = (info,critical=false) => {
+ const base=Number(info.bonus)||0;
+ const on=id=>bonusActive().includes(id)?bonusPct(id):0;
+ const shared=on('bonusConjunction')+(critical?on('keenEye'):0);
+ const talent=base+shared+on('spiritAnalysis')+on('spiritEnrage')+on('ladeca')+on('spiritAwakening');
+ const arcana=base+shared;
+ return {talent,arcana};
+};
+const awakeningLevel=()=>Math.max(0,Math.min(50,Number(localStorage.getItem('awakening_level'))||0));
 function renderSkills() {
   const info = JSON.parse(localStorage.getItem("char_info") || "{}");
   const num = key => Number(localStorage.getItem(key) || 0);
@@ -695,7 +875,8 @@ function renderSkills() {
   num(slotKey("mainhand", "combo")) +
   reforgeTotal("combo", info);
   const fury = info.arcana === "Fury Fighter" ? Number(localStorage.getItem("fury_level") || 0) : 0;
-  const bonus = 1 + (Number(info.bonus || 0) + [0, 2, 10][fury]) / 100;
+  const furyBonus = [0,2,10][fury] || 0;
+  const bonusFor = critical => bonusTotals(info,critical);
   const vip = info.vip === "Yes" ? 1.01 : 1;
 
 
@@ -706,7 +887,7 @@ const calc = critMult => {
   const hit = damage * ((skill.mod + reforgeTotal(skill.icon, info)) / 100) * critMult * (1 - COMBAT.enemyProt);
   const total = applyAdditional(Math.max(0, hit - COMBAT.enemyDef) *
   COMBAT.setEffect * (wep.skill?.[skill.icon] || 1) * (skill.charge || 1)) *
-  combo * weapon * bonus * vip;
+  combo * weapon * (1+(bonusFor(critMult!==1).talent+furyBonus)/100) * vip;
   return Math.max(1, Math.floor(total)).toLocaleString();
 };
 
@@ -725,9 +906,12 @@ const calc = critMult => {
     const hits = s.furyHit && fury ? [s.hits[0], ...s.hits] : s.hits;
 
     const calc = critMult => hits.map(([base, share]) => {
-      const hit = damage * ((base + share * borrowed) / 100) * critMult * (1 - COMBAT.enemyProt);
+      const modifiers=bonusFor(critMult!==1);
+        const ownBonus=1+(modifiers.arcana+furyBonus+awakeningLevel()*.1)/100;
+        const borrowedBonus=1+(modifiers.talent+furyBonus)/100;
+        const hit=damage*((base*ownBonus+share*borrowed*borrowedBonus)/100)*critMult*(1-COMBAT.enemyProt);
 return Math.max(1, Math.floor(applyAdditional(
-  Math.max(0, hit - COMBAT.enemyDef) * COMBAT.setEffect * bonus) * weapon * vip));
+  Math.max(0, hit - COMBAT.enemyDef) * COMBAT.setEffect) * weapon * vip));
     });
     const show = list => `${list.reduce((a, b) => a + b, 0).toLocaleString()}<br>
       <small>${list.map(n => n.toLocaleString()).join(" + ")}</small>`;
@@ -775,7 +959,8 @@ document.getElementById("skills-view").addEventListener("input", e => {
 
 // Effect tiles: tap to toggle, hold to edit their optional modifiers.
 const buffsBox = document.getElementById('buffs-box');
-const editable = {deathMark:'reforge',supportShot:'glyph',rageImpact:'glyph',absFury:'reforge',pet:'variant',phantasm:'emblemOn'};
+let modifierTab=localStorage.getItem('mabi_modifier_tab')||'additional';
+const editable = {deathMark:'reforge',supportShot:'glyph',rageImpact:'glyph',pet:'variant',phantasm:'level'};
 const pctLabel = id => {
  const b=BUFFS.find(x=>x.id===id);
  return b ? `${b.name}: ${effectPct(b).toFixed(2).replace(/\.00$/,'')}%${id==='exploit'?' and +1 Piercing':''}` : '';
@@ -787,10 +972,33 @@ function drawDebuffs() {
  const h=document.createElement('h3');
  const btn=document.createElement('button'); btn.type='button';btn.className='deb-toggle';
  btn.setAttribute('aria-expanded',String(!collapsed));
- btn.textContent=`${collapsed?'▸':'▾'} Debuffs (${BUFFS.filter(b=>enabled(b.id)).length} active)`;
+ btn.textContent=`${collapsed?'▸':'▾'} Damage Modifiers`;
  h.append(btn);
  const help=document.createElement('small');help.textContent=' Click to toggle · hold to configure';h.append(help);
  buffsBox.append(h);
+ const tabs=document.createElement('div');tabs.className='modifier-tabs';
+ [['additional','Additional Damage'],['bonus','Bonus Damage']].forEach(([key,title])=>{
+  const b=document.createElement('button');b.type='button';b.className='modifier-tab';b.dataset.tab=key;
+  b.textContent=title;b.setAttribute('aria-pressed',String(modifierTab===key));tabs.append(b);
+ });
+ buffsBox.append(tabs);
+ const summary=document.createElement('div');summary.className='modifier-summary';
+ const info=JSON.parse(localStorage.getItem('char_info')||'{}');
+ summary.textContent=modifierTab==='additional'
+  ? `Total Additional Damage: +${((additionalMultiplier()-1)*100).toFixed(2)}%`
+  : `Talent: +${bonusTotals(info).talent.toFixed(2)}% | Arcana: +${bonusTotals(info).arcana.toFixed(2)}%`;
+ buffsBox.append(summary);
+ if(modifierTab==='bonus') {
+  BONUS_SOURCES.forEach(b=>{
+   const tile=document.createElement('button');tile.type='button';tile.className='effect-tile';tile.dataset.bonus=b.id;
+   tile.setAttribute('aria-pressed',String(bonusActive().includes(b.id)));
+   tile.title=`${b.name}: +${bonusPct(b.id)}%${b.id==='keenEye'?' (critical only)':''}`;
+   const img=document.createElement('img');img.src=`icons/${b.id}.png`;img.alt='';
+   const fallback=document.createElement('span');fallback.className='effect-fallback';fallback.hidden=true;
+   fallback.textContent=b.name.slice(0,2).toUpperCase();img.onerror=()=>{img.hidden=true;fallback.hidden=false};
+   const label=document.createElement('span');label.textContent=b.name;tile.append(img,fallback,label);buffsBox.append(tile);
+  });return;
+ }
  BUFFS.filter(b=>available(b.id)).forEach(b=>{
   const tile=document.createElement('button');tile.type='button';tile.className='effect-tile';tile.dataset.effect=b.id;
   tile.setAttribute('aria-pressed',String(enabled(b.id)));
@@ -815,14 +1023,14 @@ function openEffectMenu(id) {
   opts.forEach(([value,text])=>{const o=document.createElement('option');o.value=value;o.textContent=text;select.append(o)});
   select.value=String(effectSettings[id]?.[key]??opts[0][0]);label.append(select);menu.append(label);
  };
- if(['deathMark','supportShot','rageImpact','absFury'].includes(id)) {
-  const key=id==='deathMark'||id==='absFury'?'reforge':'glyph';
+ if(['deathMark','supportShot','rageImpact'].includes(id)) {
+  const key=id==='deathMark'?'reforge':'glyph';
   const max=key==='reforge'?20:10;
   addSelect(key==='reforge'?'Reforge: '+BUFFS.find(b=>b.id===id).name:'Glyph: '+BUFFS.find(b=>b.id===id).name,
     key,Array.from({length:max+1},(_,i)=>[i,`Level ${i}`]));
   addSelect('Set effect','set',[[0,'Off'],[1,'On']]);
  } else if(id==='pet')addSelect('Pet bonus','variant',[['foxy','Foxyquin / Whale (+10%)'],['bunbun','Bunbun x4 (+15%)']]);
- else if(id==='phantasm')addSelect('Phantasmal Sight emblem','emblemOn',[[0,'Off'],[1,'On (+2%)']]);
+ else if(id==='phantasm')addSelect('Phantasmal Sight level','level',Array.from({length:6},(_,i)=>[i,`Level ${i}`]));
  const preview=document.createElement('p');preview.title='Calculated automatically';menu.append(preview);
  const current=()=>{const temp={...(effectSettings[id]||{})};menu.querySelectorAll('select').forEach(el=>temp[el.dataset.key]=el.value);return temp};
  const refresh=()=>{const old=effectSettings[id];effectSettings[id]=current();preview.textContent=pctLabel(id);effectSettings[id]=old};
@@ -832,25 +1040,39 @@ function openEffectMenu(id) {
  const cancel=document.createElement('button');cancel.textContent='Cancel';cancel.type='button';cancel.onclick=()=>menu.remove();
  menu.append(save,cancel);document.body.append(menu);refresh();
 }
+function openBonusMenu(id) {
+ if(id!=='bonusConjunction')return;
+ document.querySelector('.effect-menu')?.remove();
+ const menu=document.createElement('div');menu.className='effect-menu';
+ const h=document.createElement('h3');h.textContent='Conjunction Bonus Damage';menu.append(h);
+ const label=document.createElement('label');label.textContent='Bonus Damage (%)';
+ const input=document.createElement('input');input.type='number';input.min='0';input.step='0.1';input.value=bonusPct(id);label.append(input);menu.append(label);
+ const save=document.createElement('button');save.textContent='Save';save.onclick=()=>{bonusSettings.conjunction=Math.max(0,Number(input.value)||0);localStorage.setItem('mabi_bonus_settings',JSON.stringify(bonusSettings));menu.remove();drawDebuffs();renderSkills()};
+ const cancel=document.createElement('button');cancel.textContent='Cancel';cancel.onclick=()=>menu.remove();menu.append(save,cancel);document.body.append(menu);
+}
 const debStyle=document.createElement('style');
-debStyle.textContent=`#buffs-box.debuffs-collapsed>.effect-tile{display:none!important}
+debStyle.textContent=`#buffs-box.debuffs-collapsed>.effect-tile,#buffs-box.debuffs-collapsed>.modifier-tabs,#buffs-box.debuffs-collapsed>.modifier-summary{display:none!important}
 #buffs-box .deb-toggle{background:transparent;border:0;color:#89b4fa;font:inherit;font-weight:bold;cursor:pointer;padding:0}
-#buffs-box.debuffs-collapsed{padding-bottom:10px}`;
+#buffs-box.debuffs-collapsed{padding-bottom:10px}
+#buffs-box .modifier-tabs,#buffs-box .modifier-summary{grid-column:1/-1;display:flex;gap:10px;align-items:center}
+#buffs-box .modifier-tab[aria-pressed=true]{background:#316c56;color:white}`;
 document.head.append(debStyle);
 let holdTimer=null,held=false;
 buffsBox.addEventListener('pointerdown',e=>{const tile=e.target.closest('.effect-tile');if(!tile||e.button!==0)return;
- held=false;clearTimeout(holdTimer);if(editable[tile.dataset.effect])holdTimer=setTimeout(()=>{held=true;openEffectMenu(tile.dataset.effect)},550);
+ held=false;clearTimeout(holdTimer);if(editable[tile.dataset.effect]||tile.dataset.bonus==='bonusConjunction')holdTimer=setTimeout(()=>{held=true;tile.dataset.bonus?openBonusMenu(tile.dataset.bonus):openEffectMenu(tile.dataset.effect)},550);
 });
 ['pointerup','pointercancel','pointerleave'].forEach(t=>buffsBox.addEventListener(t,()=>clearTimeout(holdTimer)));
 buffsBox.addEventListener('click',e=>{
+ if(e.target.closest('.modifier-tab')){modifierTab=e.target.closest('.modifier-tab').dataset.tab;localStorage.setItem('mabi_modifier_tab',modifierTab);drawDebuffs();return}
  if(e.target.closest('.deb-toggle')){localStorage.setItem('mabi_debuffs_collapsed',localStorage.getItem('mabi_debuffs_collapsed')==='1'?'0':'1');drawDebuffs();return}
  const tile=e.target.closest('.effect-tile');if(!tile)return;
  if(held){held=false;return}
+ if(tile.dataset.bonus){const id=tile.dataset.bonus;const on=bonusActive().filter(x=>x!==id);if(!bonusActive().includes(id))on.push(id);localStorage.setItem('mabi_bonus_active',JSON.stringify(on));drawDebuffs();renderSkills();return}
  const id=tile.dataset.effect;const on=activeBuffs().filter(x=>x!==id);
  if(!enabled(id))on.push(id);localStorage.setItem('buffs',JSON.stringify(on));drawDebuffs();renderSkills();
 });
 buffsBox.addEventListener('contextmenu',e=>{const tile=e.target.closest('.effect-tile');if(!tile)return;
- e.preventDefault();clearTimeout(holdTimer);held=false;openEffectMenu(tile.dataset.effect);
+ e.preventDefault();clearTimeout(holdTimer);held=false;tile.dataset.bonus?openBonusMenu(tile.dataset.bonus):openEffectMenu(tile.dataset.effect);
 });
 document.addEventListener('change',e=>{if(e.target.dataset.key==='arcana'){drawDebuffs();renderSkills()}});
 drawDebuffs();
