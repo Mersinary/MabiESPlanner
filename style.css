@@ -12,7 +12,6 @@ h1 {
 button {
   background: #89b4fa;
   border: none;
-  padding: 12px 20px;
   border-radius: 6px;
   cursor: pointer;
 }
@@ -21,19 +20,19 @@ button {
 .layout-row {
   display: flex;
   align-items: flex-start;
-  gap: 200px;
+  gap: 24px;
+  zoom: 2;
 }
 
 .equip-window {
-  width: 300px;
+  display: flex;
+  gap: 10px;
+  width: max-content;
   background: #1c2a3a;
   border: 2px solid #4a5a70;
   padding: 12px;
-  margin: 20px 0;
+  margin: 0;
   border-radius: 6px;
-  transform: scale(1.5);
-  transform-origin: top left;
-  z-index: 2;
 }
 
 .modifier-panel {
@@ -41,12 +40,13 @@ button {
   border: 2px solid #4a5a70;
   padding: 16px;
   border-radius: 6px;
-  width: 260px;
+  width: 400px;
   color: #dce7f5;
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  margin-top: 20px;
+  gap: 5px;
+  margin-top: 0px;
+  zoom: 0.5;
 }
 
 .modifier-panel h3 {
@@ -78,8 +78,8 @@ button {
 .row {
   display: flex;
   justify-content: center;
-  gap: 10px;
-  margin-bottom: 12px;
+  gap: 3px;
+  margin-bottom: 6px;
 }
 
 /* Slot styles */
@@ -101,9 +101,29 @@ button {
   height: 64px;
 }
 
-.weapon, .armor {
+.weapon {
+  width: 64px;
+  height: 120px;
+}
+
+.armor {
   width: 64px;
   height: 128px;
+}
+
+.relic-col {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.gear-grid .row:last-child {
+  margin-bottom: 0;
+}
+
+.murias {
+  width: 56px;
+  height: 56px;
 }
 
 .helmet, .shoes, .robe, .gloves {
@@ -132,6 +152,12 @@ button {
   z-index: 999;
 }
 
+.item-panel label {
+  display: block;
+  font-size: 12px;
+  margin-bottom: 2px;
+}
+
 .item-input {
   width: 100%;
   padding: 4px;
@@ -140,6 +166,7 @@ button {
   border: 1px solid #6f8aa8;
   color: #dce7f5;
   border-radius: 4px;
+  box-sizing: border-box;
 }
 
 .apply-btn {
@@ -166,4 +193,125 @@ button {
 .set-btn.active {
   background: #4a7;
   color: white;
+}
+
+.weapon-col {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.set-group {
+  display: flex;
+  gap: 4px;
+}
+
+.set-group .set-btn {
+  flex: 1;
+  height: 20px;
+  margin: 0;
+  padding: 0;
+}
+
+.weapon-col .slot {
+  height: 104px;
+}
+
+.char-panel {
+  position: fixed;
+  top: 20px;
+  left: 20px;
+  width: 440px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.char-panel h3, .char-panel h4 {
+  margin: 6px 0;
+  color: #89b4fa;
+}
+
+.char-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.char-grid {
+  display: grid;
+  grid-template-columns: 95px 1fr;
+  align-items: center;
+  column-gap: 8px;
+}
+
+
+.item-panel:has(.reforge-row) { width: 240px; }
+.reforge-row { display: grid; grid-template-columns: 1fr 55px; gap: 4px; }
+
+.title-row { display: flex; align-items: center; gap: 8px; }
+.tab-btn { padding: 8px 16px; }
+.tab-btn.active { background: #4a7; color: white; }
+.view:not([hidden]) { display: flex; flex-direction: column; gap: 14px; }
+
+.skill-card { display: flex; align-items: center; gap: 10px; }
+.skill-card img { width: 40px; height: 40px; }
+
+.enchant-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+#show-all { padding: 4px 10px; font-size: 12px; }
+#show-all.active { background: #4a7; color: white; }
+
+.left-col { display: flex; flex-direction: column; gap: 12px; }
+.planner { width: max-content; }
+#buffs-box {
+  width: 0; min-width: 100%; box-sizing: border-box; margin-top: 12px;
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px 16px;
+  background: #1c2a3a; border: 2px solid #4a5a70; border-radius: 6px;
+  padding: 16px;
+}
+#buffs-box h3 { grid-column: 1 / -1; margin: 0; color: #89b4fa; }
+/* Responsive planner: gear stays on the left, skills side by side on the right. */
+body { margin: 0; padding: 22px; box-sizing: border-box; }
+*, *::before, *::after { box-sizing: border-box; }
+.planner { width: 100%; max-width: 1500px; }
+.layout-row { zoom: 1; display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: start; gap: 22px; }
+.left-col { min-width: 0; }
+.modifier-panel { zoom: 1; width: 100%; min-width: 0; max-width: 100%; }
+#skills-view:not([hidden]) { display: block; min-width: 0; }
+.skill-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.skill-column { min-width: 0; background: #1c2a3a; border: 1px solid #4a5a70; padding: 14px; border-radius: 8px; }
+.skill-column h3 { margin: 0 0 12px; color: #89b4fa; display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.skill-card { border-bottom: 1px solid #3b4a5c; padding: 9px 0; font-size: 13px; overflow-wrap: anywhere; }
+.skill-card img { flex: 0 0 42px; width: 42px; height: 42px; object-fit: contain; }
+.fury-control { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: #dce7f5; }
+.fury-control img { width: 24px; height: 24px; }
+.fury-control select { max-width: 105px; background: #0f1a27; color: white; border: 1px solid #6f8aa8; padding: 5px; border-radius: 5px; }
+#buffs-box { width: 100%; min-width: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 12px; gap: 8px; }
+#buffs-box h3 small { font-size: 11px; font-weight: normal; color: #bac9db; }
+.effect-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 94px; padding: 8px 5px; background: #101e2d; color: #dce7f5; border: 1px solid #50647e; font-size: 11px; text-align: center; touch-action: manipulation; user-select: none; }
+.effect-tile img { width: 34px; height: 34px; object-fit: contain; }
+.effect-fallback { background: #354f74; padding: 9px; border-radius: 8px; font-weight: bold; }
+.effect-tile[aria-pressed="true"] { background: #245648; border-color: #74d9aa; box-shadow: inset 0 0 0 1px #74d9aa; }
+.effect-tile:focus-visible { outline: 3px solid #89b4fa; outline-offset: 2px; }
+.effect-menu { position: fixed; z-index: 2000; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(340px, calc(100vw - 32px)); padding: 20px; background: #1c2a3a; color: white; border: 2px solid #89b4fa; border-radius: 12px; box-shadow: 0 12px 50px #0009; }
+.effect-menu label { display: block; margin: 12px 0; font-size: 13px; }
+.effect-menu input { display: block; width: 100%; margin-top: 5px; padding: 8px; background: #0f1a27; color: white; border: 1px solid #6f8aa8; border-radius: 5px; }
+.effect-menu button { padding: 9px 16px; margin-right: 8px; }
+@media (max-width: 1050px) { .layout-row { grid-template-columns: 1fr; } .equip-window { max-width: 100%; } .skill-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 650px) { body { padding: 12px; } .skill-cols { grid-template-columns: 1fr; } #buffs-box { grid-template-columns: repeat(2, minmax(0, 1fr)); } .title-row { flex-wrap: wrap; } }
+
+/* Debuffs span the top of the planner; equipment retains its position. */
+.planner > #buffs-box {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  gap: 8px;
+}
+.planner > #buffs-box h3 { grid-column: 1 / -1; }
+.planner > #buffs-box .effect-tile { min-height: 72px; padding: 7px 5px; }
+.planner > #buffs-box .effect-tile img { width: 28px; height: 28px; }
+@media (max-width: 650px) {
+  .planner > #buffs-box { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
